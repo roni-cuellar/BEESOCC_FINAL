@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useOutletContext, useParams } from 'react-router-dom'
 import publicoService from '../services/publicoService'
 import useConsultaPublica from '../hooks/useConsultaPublica'
@@ -7,6 +7,7 @@ import IlustracionModulo from '../components/IlustracionModulo'
 import LogoCampeonato from '../components/LogoCampeonato'
 import ImagenEntidad from '../components/ImagenEntidad'
 import PartidoCard from '../components/PartidoCard'
+import HeaderDashboard from '../components/HeaderDashboard'
 import MenuEspectador from '../components/visualizador/MenuEspectador'
 import SalonFama from '../components/visualizador/SalonFama'
 import { Boton, Tarjeta } from '../components/ui'
@@ -111,6 +112,8 @@ export function CampeonPublico({ liga, campeon }) {
 export default function DetallePublicoPage() {
   const { ligaId } = useParams()
   const { pathname } = useLocation()
+  const [abierta, setAbierta] = useState(false)
+  const cerrar = useCallback(() => setAbierta(false), [])
   const consultar = useCallback(async () => {
     const [liga, deporte] = await Promise.all([
       publicoService.obtener(ligaId),
@@ -130,72 +133,82 @@ export default function DetallePublicoPage() {
   const liga = datos?.liga
 
   return (
-    <div className="grid min-h-dvh grid-cols-1 content-start items-start bg-[#f5f7f6] lg:grid-cols-[14rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-[#f5f7f6] lg:pl-64">
       <a href="#contenido-espectador" className="saltar-contenido">
         Saltar al contenido
       </a>
-      <MenuEspectador ligaId={ligaId} />
-      <main
-        id="contenido-espectador"
-        tabIndex={-1}
-        className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 text-oscuro sm:px-8 lg:py-10"
-      >
-        <EstadoVista
-          cargando={cargando}
-          error={
-            estadoError === 404
-              ? 'Este campeonato no está publicado o ya no está disponible.'
-              : error
-          }
-          reintentar={reintentar}
-        />
-        {liga && (
-          <>
-            <header className="mb-6 rounded-3xl bg-marca-oscuro p-5 text-white sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex w-full min-w-0 items-start gap-3 sm:w-auto sm:flex-1 sm:gap-5">
-                  <LogoCampeonato
-                    ruta={liga.logo}
-                    respaldo={<IlustracionModulo tipo="publico" />}
-                  />
-                  <div className="min-w-0">
-                    <h1 className="font-titulo text-2xl leading-tight font-bold break-words sm:text-4xl">
-                      {liga.nombre}
-                    </h1>
-                    {liga.descripcion && (
-                      <p className="mt-2 break-words text-green-50">{liga.descripcion}</p>
-                    )}
+      <MenuEspectador ligaId={ligaId} abierta={abierta} onCerrar={cerrar} />
+      <div className="min-w-0" inert={abierta || undefined}>
+        <div className="sticky top-0 z-20 lg:hidden">
+          <HeaderDashboard
+            liga={liga}
+            abierta={abierta}
+            onMenu={() => setAbierta(true)}
+            espectador
+          />
+        </div>
+        <main
+          id="contenido-espectador"
+          tabIndex={-1}
+          className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 text-oscuro sm:px-8 lg:py-10"
+        >
+          <EstadoVista
+            cargando={cargando}
+            error={
+              estadoError === 404
+                ? 'Este campeonato no está publicado o ya no está disponible.'
+                : error
+            }
+            reintentar={reintentar}
+          />
+          {liga && (
+            <>
+              <header className="mb-6 rounded-3xl bg-marca-oscuro p-5 text-white sm:p-8">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex w-full min-w-0 items-start gap-3 sm:w-auto sm:flex-1 sm:gap-5">
+                    <LogoCampeonato
+                      ruta={liga.logo}
+                      respaldo={<IlustracionModulo tipo="publico" />}
+                    />
+                    <div className="min-w-0">
+                      <h1 className="font-titulo text-2xl leading-tight font-bold break-words sm:text-4xl">
+                        {liga.nombre}
+                      </h1>
+                      {liga.descripcion && (
+                        <p className="mt-2 break-words text-green-50">{liga.descripcion}</p>
+                      )}
+                    </div>
                   </div>
+                  <Boton variante="claro" onClick={reintentar}>
+                    Actualizar
+                  </Boton>
                 </div>
-                <Boton variante="claro" onClick={reintentar}>
-                  Actualizar
-                </Boton>
-              </div>
-              <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/25 pt-4 text-sm">
-                {[
-                  ['Temporada', liga.temporada],
-                  ['Formato', formatos[liga.formato]],
-                  ['Estado', estados[liga.estado]],
-                ].map(([etiqueta, valor]) => (
-                  <div key={etiqueta}>
-                    <dt className="text-green-100">{etiqueta}</dt>
-                    <dd className="font-semibold break-words">{valor}</dd>
-                  </div>
-                ))}
-              </dl>
-            </header>
-            {!(
-              pathname.endsWith('/clasificacion') &&
-              liga.formato !== 'todos_contra_todos' &&
-              datos.deporte.fases.some(
-                (fase) =>
-                  fase.tipo === 'eliminacion' && campeonEnCuadro(fase, datos.deporte.campeon),
-              )
-            ) && <CampeonPublico liga={liga} campeon={datos.deporte.campeon} />}
-            <Outlet context={datos} />
-          </>
-        )}
-      </main>
+                <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/25 pt-4 text-sm">
+                  {[
+                    ['Temporada', liga.temporada],
+                    ['Formato', formatos[liga.formato]],
+                    ['Estado', estados[liga.estado]],
+                  ].map(([etiqueta, valor]) => (
+                    <div key={etiqueta}>
+                      <dt className="text-green-100">{etiqueta}</dt>
+                      <dd className="font-semibold break-words">{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </header>
+              {!(
+                pathname.endsWith('/clasificacion') &&
+                liga.formato !== 'todos_contra_todos' &&
+                datos.deporte.fases.some(
+                  (fase) =>
+                    fase.tipo === 'eliminacion' && campeonEnCuadro(fase, datos.deporte.campeon),
+                )
+              ) && <CampeonPublico liga={liga} campeon={datos.deporte.campeon} />}
+              <Outlet context={datos} />
+            </>
+          )}
+        </main>
+      </div>
     </div>
   )
 }

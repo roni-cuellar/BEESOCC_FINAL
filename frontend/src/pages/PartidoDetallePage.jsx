@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
 import partidoService from '../services/partidoService'
 import arbitroService from '../services/arbitroService'
 import useEquipoStore from '../stores/useEquipoStore'
@@ -20,9 +20,15 @@ import useLigaStore from '../stores/useLigaStore'
 import { RelojArbitral, TitularesArbitrales } from '../components/PanelArbitral'
 
 function PartidoDetallePage({ arbitral = false }) {
+  const { partidoId } = useParams()
+  return <DetallePartido key={partidoId} arbitral={arbitral} />
+}
+
+function DetallePartido({ arbitral }) {
   const campeonatoEnCurso = useLigaStore((e) => e.liga?.estado === 'en_curso')
   const { ligaId, partidoId } = useParams()
   const navegar = useNavigate()
+  const comprobarAcceso = useOutletContext()?.comprobarAcceso
   const { inscripciones, cargar: cargarEquipos, error: errorEquipos } = useEquipoStore()
   const [partido, setPartido] = useState(null)
   const [eventos, setEventos] = useState([])
@@ -44,42 +50,23 @@ function PartidoDetallePage({ arbitral = false }) {
   useEffect(() => {
     if (!arbitral) cargarEquipos(ligaId)
   }, [ligaId, cargarEquipos, arbitral])
-  const bloquearAcceso = useCallback((e) => {
-    accesoBloqueado.current = true
-    setError(mensajeError(e))
-    setPartido(null)
-    setEventos([])
-    setMarcador(null)
-    setPlantillas({})
-    setPanel(null)
-    setConfirmacion(null)
-    setCorregir(null)
-    setEditar(false)
-    setMensaje('')
-  }, [])
-  useEffect(() => {
-    if (!arbitral) return
-    let vigente = true
-    let consultando = false
-    async function comprobar() {
-      if (consultando || accesoBloqueado.current) return
-      consultando = true
-      try {
-        await arbitroService.partidos(ligaId)
-      } catch (e) {
-        if (vigente && [401, 403, 404].includes(e.response?.status)) bloquearAcceso(e)
-      } finally {
-        consultando = false
-      }
-    }
-    window.addEventListener('focus', comprobar)
-    const intervalo = window.setInterval(comprobar, 30000)
-    return () => {
-      vigente = false
-      window.removeEventListener('focus', comprobar)
-      window.clearInterval(intervalo)
-    }
-  }, [ligaId, arbitral, bloquearAcceso])
+  const bloquearAcceso = useCallback(
+    (e) => {
+      comprobarAcceso?.()
+      accesoBloqueado.current = true
+      setError(mensajeError(e))
+      setPartido(null)
+      setEventos([])
+      setMarcador(null)
+      setPlantillas({})
+      setPanel(null)
+      setConfirmacion(null)
+      setCorregir(null)
+      setEditar(false)
+      setMensaje('')
+    },
+    [comprobarAcceso],
+  )
   useEffect(() => {
     let vigente = true
     async function consultar() {
@@ -126,12 +113,14 @@ function PartidoDetallePage({ arbitral = false }) {
         setPlantillas(listas.status === 'fulfilled' ? listas.value : {})
         setErrorParcial(fallos.join(' '))
       } catch (e) {
-        if (vigente)
+        if (vigente && !accesoBloqueado.current) {
+          if (arbitral && [401, 403, 404].includes(e.response?.status)) bloquearAcceso(e)
           setError(
             e.message === 'liga_incorrecta'
               ? 'Este partido no pertenece a la liga seleccionada.'
               : mensajeError(e),
           )
+        }
       } finally {
         if (vigente) setCargando(false)
       }
@@ -208,10 +197,10 @@ function PartidoDetallePage({ arbitral = false }) {
   return (
     <>
       <Link
-        className="enlace-texto"
+        className={arbitral ? 'boton boton-borde mb-4 min-h-12' : 'enlace-texto'}
         to={(arbitral ? '/mis-arbitrajes/' : '/ligas/') + ligaId + '/partidos'}
       >
-        Partidos
+        {arbitral ? 'Volver a Partidos' : 'Partidos'}
       </Link>
       <EstadoVista cargando={cargando} error={error} reintentar={() => setRevision((v) => v + 1)} />
       {!cargando && !error && partido && (
@@ -276,14 +265,10 @@ function PartidoDetallePage({ arbitral = false }) {
               consulta por separado; los eventos reales permanecen en el acta.
             </p>
           )}
-          {(partido.llave_id || partido.grupo_id) && (
+          {!arbitral && (partido.llave_id || partido.grupo_id) && (
             <Link
               className="enlace-texto"
-              to={
-                (arbitral ? '/mis-arbitrajes/' : '/ligas/') +
-                ligaId +
-                (partido.grupo_id ? '/grupos' : '/cuadro')
-              }
+              to={'/ligas/' + ligaId + (partido.grupo_id ? '/grupos' : '/cuadro')}
             >
               Ver clasificación y penales actualizados
             </Link>

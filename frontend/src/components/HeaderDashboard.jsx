@@ -1,7 +1,7 @@
 import { Boton } from './ui'
 import Icono from './Icono'
 import LogoCampeonato from './LogoCampeonato'
-function HeaderDashboard({ liga, ligaId, abierta, onMenu }) {
+function HeaderDashboard({ liga, ligaId, abierta, onMenu, arbitral = false, espectador = false }) {
   return (
     <header className="sticky top-0 z-20 flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-borde bg-white px-4 py-4 sm:px-6 lg:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -28,19 +28,21 @@ function HeaderDashboard({ liga, ligaId, abierta, onMenu }) {
           </p>
         </div>
       </div>
-      <Boton
-        variante="secundario"
-        to={
-          '/ligas/' +
-          ligaId +
-          (liga?.formato === 'grupos_eliminacion' ? '/grupos' : '/calendario#configuracion')
-        }
-        aria-label="Configuración"
-        className="min-w-11 shrink-0 px-3"
-      >
-        <Icono nombre="calendario" />
-        <span className="hidden sm:inline">Configuración</span>
-      </Boton>
+      {!arbitral && !espectador && (
+        <Boton
+          variante="secundario"
+          to={
+            '/ligas/' +
+            ligaId +
+            (liga?.formato === 'grupos_eliminacion' ? '/grupos' : '/calendario#configuracion')
+          }
+          aria-label="Configuración"
+          className="min-w-11 shrink-0 px-3"
+        >
+          <Icono nombre="calendario" />
+          <span className="hidden sm:inline">Configuración</span>
+        </Boton>
+      )}
     </header>
   )
 }

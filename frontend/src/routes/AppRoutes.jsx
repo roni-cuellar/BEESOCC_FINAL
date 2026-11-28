@@ -11,6 +11,8 @@ import {
 import RutaPrivada from '../components/RutaPrivada'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import ArbitrajeLayout from '../components/ArbitrajeLayout'
+import EquiposArbitrajePage from '../pages/EquiposArbitrajePage'
 import DashboardLayout from '../components/DashboardLayout'
 import AccesoLayout from '../components/AccesoLayout'
 import AplicacionLayout from '../components/AplicacionLayout'
@@ -127,17 +129,15 @@ function AppRoutes() {
         </Route>
         <Route element={<AplicacionLayout destino="/mis-arbitrajes" etiqueta="Mis arbitrajes" />}>
           <Route path="/mis-arbitrajes" element={<MisArbitrajesPage />} />
-          <Route path="/mis-arbitrajes/:ligaId/partidos" element={<PartidosArbitrajePage />} />
-          <Route path="/mis-arbitrajes/:ligaId/cuadro" element={<EliminacionPage arbitral />} />
-          <Route path="/mis-arbitrajes/:ligaId/grupos" element={<GruposPage arbitral />} />
-          <Route
-            path="/mis-arbitrajes/:ligaId/partidos/:partidoId"
-            element={
-              <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-                <PartidoDetallePage arbitral />
-              </section>
-            }
-          />
+        </Route>
+        <Route path="/mis-arbitrajes/:ligaId" element={<ArbitrajeLayout />}>
+          <Route index element={<Navigate to="partidos" replace />} />
+          <Route path="equipos" element={<EquiposArbitrajePage />} />
+          <Route path="partidos" element={<PartidosArbitrajePage />} />
+          <Route path="partidos/:partidoId" element={<PartidoDetallePage arbitral />} />
+          <Route path="cuadro" element={<EliminacionPage arbitral />} />
+          <Route path="grupos" element={<GruposPage arbitral />} />
+          <Route path="*" element={<Navigate to="../partidos" replace />} />
         </Route>
         <Route path="/ligas/:ligaId" element={<DashboardLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />

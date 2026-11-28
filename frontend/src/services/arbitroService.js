@@ -11,6 +11,7 @@ const arbitroService = {
   revocar: async (id, motivo_revocacion) =>
     (await api.delete(ruta(id), { data: { motivo_revocacion } })).data,
   misArbitrajes: async () => (await api.get('/mis-arbitrajes')).data.asignaciones,
+  equipos: async (id) => (await api.get('/mis-arbitrajes/' + id + '/equipos')).data,
   partidos: async (id) => (await api.get('/mis-arbitrajes/' + id + '/partidos')).data,
   plantillas: async (id) => (await api.get('/partidos/' + id + '/plantillas-arbitrales')).data,
   panel: async (id) => (await api.get(`/partidos/${id}/panel-arbitral`)).data,

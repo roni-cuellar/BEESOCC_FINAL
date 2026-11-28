@@ -23,6 +23,26 @@ class ArbitrajeController extends Controller
             ->orderBy('jornada')->orderBy('id')->get());
     }
 
+    public function equipos(Request $request, Campeonato $campeonato): JsonResponse
+    {
+        abort_unless($request->user()->esArbitroDe($campeonato), 403);
+
+        $equipos = $campeonato->inscripcionesEquipos()
+            ->select('id', 'equipo_id')
+            ->with([
+                'equipo:id,nombre',
+                'plantillas' => fn ($consulta) => $consulta
+                    ->select('id', 'campeonato_equipo_id', 'jugador_id', 'dorsal', 'posicion')
+                    ->whereDate('fecha_ingreso', '<=', today())
+                    ->where(fn ($fechas) => $fechas->whereNull('fecha_salida')
+                        ->orWhereDate('fecha_salida', '>=', today()))
+                    ->orderBy('dorsal')->orderBy('id'),
+                'plantillas.jugador:id,nombre,apellido',
+            ])->get()->sortBy('equipo.nombre')->values();
+
+        return response()->json($equipos)->header('Cache-Control', 'no-store');
+    }
+
     public function plantillas(Partido $partido): JsonResponse
     {
         Gate::authorize('arbitrar', $partido);

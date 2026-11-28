@@ -567,7 +567,7 @@ it('la auditoría de grupos presenta clasificación, sorteo y responsables solo 
   expect(html).not.toContain('<button')
 })
 
-it('la navegación identifica grupos en administración y arbitraje', () => {
+it('la navegación muestra Grupos en administración y Partidos en arbitraje', () => {
   const d = escenarioGrupos()
   expect(render(<Sidebar ligaId={44} grupos />)).toContain('/ligas/44/grupos')
   expect(
@@ -576,7 +576,12 @@ it('la navegación identifica grupos en administración y arbitraje', () => {
         asignaciones={[{ id: 1, fecha_inicio: '2026-11-15', campeonato: d.liga }]}
       />,
     ),
-  ).toContain('/mis-arbitrajes/44/grupos')
+  ).toContain('/mis-arbitrajes/44/partidos')
+  const sidebar = render(<Sidebar ligaId={44} arbitral />)
+  expect(sidebar).toContain('/mis-arbitrajes/44/equipos')
+  expect(sidebar).toContain('/mis-arbitrajes/44/partidos')
+  expect(sidebar).not.toContain('/ligas/')
+  expect(sidebar).not.toContain('/grupos')
 })
 
 it.each(['/ligas/44/grupos', '/mis-arbitrajes/44/grupos'])(

@@ -64,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/partidos/{partido}/finalizar', [PartidoController::class, 'finalizar']);
     Route::patch('/correcciones/{correccion}/autorizar', [CorreccionPartidoController::class, 'resolver']);
     Route::post('/correcciones/{correccion}/aplicar', [CorreccionPartidoController::class, 'aplicar']);
+    Route::get('/mis-arbitrajes/{campeonato}/equipos', [ArbitrajeController::class, 'equipos']);
     Route::get('/mis-arbitrajes/{campeonato}/partidos', [ArbitrajeController::class, 'partidos']);
     Route::get('/partidos/{partido}/plantillas-arbitrales', [ArbitrajeController::class, 'plantillas']);
     Route::get('/partidos/{partido}/panel-arbitral', [ArbitrajeController::class, 'panel']);

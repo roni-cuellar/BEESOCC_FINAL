@@ -1,13 +1,18 @@
 import IlustracionModulo from '../components/IlustracionModulo'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
 import arbitroService from '../services/arbitroService'
 import { mensajeError } from '../services/api'
 import PartidoCard from '../components/PartidoCard'
 import EstadoVista from '../components/EstadoVista'
 
 export default function PartidosArbitrajePage() {
+  const { comprobarAcceso, liga } = useOutletContext()
   const { ligaId } = useParams()
+  const rutaPenales = {
+    eliminacion_directa: 'cuadro',
+    grupos_eliminacion: 'grupos',
+  }[liga?.formato]
   const [partidos, setPartidos] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -22,7 +27,10 @@ export default function PartidosArbitrajePage() {
         const datos = await arbitroService.partidos(ligaId)
         if (vigente) setPartidos(datos)
       } catch (e) {
-        if (vigente) setError(mensajeError(e))
+        if (vigente) {
+          if ([401, 403, 404].includes(e.response?.status)) comprobarAcceso()
+          setError(mensajeError(e))
+        }
       } finally {
         if (vigente) setCargando(false)
       }
@@ -37,39 +45,33 @@ export default function PartidosArbitrajePage() {
       window.removeEventListener('focus', actualizar)
       window.clearInterval(intervalo)
     }
-  }, [ligaId, revision])
+  }, [ligaId, revision, comprobarAcceso])
   return (
-    <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-      <Link className="enlace-texto" to="/mis-arbitrajes">
-        Mis arbitrajes
-      </Link>
-      {!cargando && !error && partidos.some((p) => p.grupo_id) && (
-        <Link className="enlace-texto ml-4" to={'/mis-arbitrajes/' + ligaId + '/grupos'}>
-          Grupos y desempates
-        </Link>
-      )}
-      {!cargando && !error && partidos.some((p) => p.llave_id && !p.grupo_id) && (
-        <Link className="enlace-texto ml-4" to={'/mis-arbitrajes/' + ligaId + '/cuadro'}>
-          Cuadro y penales
-        </Link>
-      )}
+    <section>
       <div className="titulo-pagina">
         <div className="flex min-w-0 items-center gap-4">
           <IlustracionModulo tipo="arbitraje" />
           <div className="min-w-0">
-            <h1>Partidos para arbitrar</h1>
+            <h1>Partidos</h1>
             <p className="texto-suave">
               Consulta el acta y controla los encuentros del campeonato seleccionado.
             </p>
           </div>
         </div>
-        <button
-          className="boton boton-borde"
-          disabled={cargando}
-          onClick={() => setRevision((v) => v + 1)}
-        >
-          Actualizar
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {rutaPenales && (
+            <Link className="boton boton-borde" to={`/mis-arbitrajes/${ligaId}/${rutaPenales}`}>
+              Consultar cuadro y penales
+            </Link>
+          )}
+          <button
+            className="boton boton-borde"
+            disabled={cargando}
+            onClick={() => setRevision((v) => v + 1)}
+          >
+            Actualizar
+          </button>
+        </div>
       </div>
       <EstadoVista
         cargando={cargando}

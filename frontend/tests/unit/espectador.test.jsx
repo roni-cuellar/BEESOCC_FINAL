@@ -1,15 +1,17 @@
 import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
-import { CampeonPublico, ResumenPublico } from '../../src/pages/DetallePublicoPage'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import DetallePublicoPage, {
+  CampeonPublico,
+  ResumenPublico,
+} from '../../src/pages/DetallePublicoPage'
 import { FichaEquipo, FichaJugador } from '../../src/pages/FichasPublicasPage'
 import MenuEspectador from '../../src/components/visualizador/MenuEspectador'
 import { SalonFamaContenido } from '../../src/components/visualizador/SalonFama'
 import { ultimosResultados } from '../../src/utils/espectador'
 
-vi.mock('../../src/stores/useAuthStore', () => ({
-  default: () => ({ usuario: { id: 1 }, verificado: true }),
-}))
+const sesion = vi.hoisted(() => ({ usuario: { id: 1 }, verificado: true }))
+vi.mock('../../src/stores/useAuthStore', () => ({ default: () => sesion }))
 
 const render = (elemento) => renderToStaticMarkup(<MemoryRouter>{elemento}</MemoryRouter>)
 const equipo = {
@@ -36,7 +38,30 @@ describe('espectador', () => {
     ]) {
       expect(html).toContain(`href="${ruta}"`)
     }
-    expect(html).toContain('aria-controls="menu-espectador"')
+    expect(html).toContain('id="sidebar-liga"')
+    expect(html).toContain('bg-marca-oscuro')
+    expect(html).toContain('Ver campeonatos')
+    expect(html).toContain('>Salir<')
+  })
+
+  it('ofrece Inicio activo e inicio de sesión al espectador anónimo', () => {
+    sesion.usuario = null
+    try {
+      const html = renderToStaticMarkup(
+        <MemoryRouter initialEntries={['/campeonatos/8']}>
+          <Routes>
+            <Route path="/campeonatos/:ligaId" element={<DetallePublicoPage />} />
+          </Routes>
+        </MemoryRouter>,
+      )
+      expect(html).toContain('aria-controls="sidebar-liga"')
+      expect(html).toContain('aria-current="page"')
+      expect(html).toContain('href="/login"')
+      expect(html).not.toContain('Cambiar rol')
+      expect(html).not.toContain('Configuración')
+    } finally {
+      sesion.usuario = { id: 1 }
+    }
   })
 
   it('enlaza las fichas públicas y muestra escudo, fotografía, dorsal y posición', () => {
@@ -47,21 +72,33 @@ describe('espectador', () => {
       <FichaEquipo
         equipo={equipo}
         estado="activo"
-        plantilla={[{ jugador, dorsal: 10, posicion: 'Delantero' }]}
+        plantilla={[
+          { jugador, dorsal: 10, posicion: 'Delantero' },
+          { jugador: { id: 12, nombre: 'Ana', apellido: 'Ruiz' } },
+        ]}
       />,
     )
     for (const texto of [equipo.escudo, 'Bogotá', 'Dorsal 10', 'Delantero', '/jugadores/9'])
       expect(lista).toContain(texto)
+    expect(lista).toContain(jugador.foto)
+    expect(lista).toContain('>AR<')
+    expect(lista).toContain('Ver perfil')
+    expect(lista).not.toContain('<table')
     const ficha = render(
       <FichaJugador
         jugador={jugador}
-        equipos={[{ equipo, dorsal: 10, posicion: 'Delantero', vigente: true }]}
+        equipos={[
+          { equipo, dorsal: 10, posicion: 'Delantero', vigente: true },
+          { equipo: { id: 11, nombre: 'Leones' }, dorsal: 8, vigente: false },
+        ]}
+        equipoOrigen={11}
         totales={{ goles: 3 }}
       />,
     )
     for (const texto of [jugador.foto, 'Dorsal 10', '/equipos/7', 'Tarjetas amarillas', '>3<'])
       expect(ficha).toContain(texto)
     expect(ficha).not.toContain('/ligas/')
+    expect(ficha).toMatch(/<a[^>]*href="\/equipos\/11"[^>]*>Volver al equipo<\/a>/)
   })
 
   it('solo destaca al campeón de un campeonato finalizado cuando el backend lo confirma', () => {

@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useOutletContext, useParams } from 'react-router-dom'
+import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom'
 import EstadoVista from '../components/EstadoVista'
 import ImagenEntidad from '../components/ImagenEntidad'
 import TablaDeportiva, { IdentidadDeportiva } from '../components/deportivo/TablaDeportiva'
@@ -20,13 +20,21 @@ const estadisticas = [
   ['faltas', 'Faltas'],
 ]
 
-function CabeceraFicha({ nombre, imagen, descripcion, volver, textoVolver }) {
+function inicialesJugador({ nombre, apellido }) {
+  return [nombre, apellido]
+    .map((parte) => parte?.trim().charAt(0) || '')
+    .join('')
+    .toUpperCase()
+}
+
+function CabeceraFicha({ nombre, imagen, iniciales, descripcion, volver, textoVolver }) {
   return (
     <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-marca-oscuro p-4 text-white sm:p-6">
       <div className="flex w-full min-w-0 items-center gap-4 sm:w-auto sm:flex-1">
         <ImagenEntidad
           ruta={imagen}
           nombre={nombre}
+          iniciales={iniciales}
           className="size-16 shrink-0 bg-white sm:size-24"
         />
         <div className="min-w-0">
@@ -53,6 +61,49 @@ function Indicadores({ datos }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+function TarjetasJugadores({ plantilla, equipoId }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {plantilla.map(({ jugador, dorsal, posicion }) => {
+        const nombre = [jugador.nombre, jugador.apellido].filter(Boolean).join(' ')
+        return (
+          <li key={jugador.id} className="min-w-0">
+            <Link
+              to={`../jugadores/${jugador.id}`}
+              state={{ equipoOrigen: equipoId }}
+              className="group flex h-full flex-col gap-4 rounded-2xl border border-borde bg-white p-4 shadow-sm transition-colors hover:border-marca hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marca"
+            >
+              <div className="flex min-w-0 items-start gap-3">
+                <ImagenEntidad
+                  ruta={jugador.foto}
+                  nombre={nombre}
+                  iniciales={inicialesJugador(jugador)}
+                  className="size-16 object-cover"
+                  decorativa
+                />
+                <div className="min-w-0">
+                  <h4 className="font-titulo text-lg font-bold break-words text-marca-oscuro">
+                    {nombre}
+                  </h4>
+                  <p className="mt-1 text-sm font-semibold text-marca-oscuro">
+                    Dorsal {dorsal ?? 'sin registrar'}
+                  </p>
+                  <p className="mt-1 text-sm break-words text-gris">
+                    {posicion || 'Posición sin registrar'}
+                  </p>
+                </div>
+              </div>
+              <span className="mt-auto text-sm font-semibold text-marca-oscuro group-hover:underline">
+                Ver perfil <span aria-hidden="true">→</span>
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -111,7 +162,10 @@ export function FichaEquipo({ equipo, plantilla, estado, consultaRendimiento, pu
           titulo="Sin jugadores inscritos"
           texto="La plantilla se mostrará cuando el equipo tenga jugadores inscritos."
         />
-        {plantilla.length > 0 && (
+        {publica && plantilla.length > 0 && (
+          <TarjetasJugadores plantilla={plantilla} equipoId={equipo.id} />
+        )}
+        {!publica && plantilla.length > 0 && (
           <TablaDeportiva titulo="Plantilla del equipo">
             <thead>
               <tr>
@@ -209,14 +263,29 @@ export function EquipoPublicoPage({ publica = true }) {
     const inscripcion = equipos.find(({ equipo }) => String(equipo?.id) === equipoId)
     if (!inscripcion) return null
     const inscripcion_id = inscripcion.inscripcion_id ?? inscripcion.id
-    const plantilla = await (publica
-      ? publicoService.plantilla(ligaId, inscripcion_id)
-      : jugadorService.plantillas(inscripcion_id))
+    let plantilla
+    if (publica) {
+      const [filas, identidades] = await Promise.all([
+        publicoService.plantilla(ligaId, inscripcion_id),
+        publicoService.identidades(ligaId).catch(() => null),
+      ])
+      const fotos = new Map(
+        identidades?.jugadores.map(({ jugador_id, foto }) => [jugador_id, foto]),
+      )
+      plantilla = filas.map((fila) => ({
+        ...fila,
+        jugador: { ...fila.jugador, foto: fila.jugador.foto || fotos.get(fila.jugador.id) },
+      }))
+    } else {
+      plantilla = (await jugadorService.plantillas(inscripcion_id)).filter(
+        (fila) => !fila.fecha_salida,
+      )
+    }
     return {
       inscripcion_id,
       equipo: inscripcion.equipo,
       estado: inscripcion.estado,
-      plantilla: publica ? plantilla : plantilla.filter((fila) => !fila.fecha_salida),
+      plantilla,
     }
   }, [ligaId, equipoId, publica])
   const consulta = useConsultaPublica(consultar)
@@ -240,15 +309,29 @@ export function EquipoPublicoPage({ publica = true }) {
   )
 }
 
-export function FichaJugador({ jugador, equipos, totales }) {
+export function FichaJugador({ jugador, equipos, totales, publica = true, equipoOrigen }) {
+  const inscripcionOrigen = equipos.find(({ equipo }) => String(equipo.id) === String(equipoOrigen))
+  const equipoVolver = (inscripcionOrigen || equipos.find(({ vigente }) => vigente) || equipos[0])
+    ?.equipo
+  const volver = publica
+    ? equipoVolver
+      ? `../equipos/${equipoVolver.id}`
+      : '..'
+    : '../estadisticas'
+  const textoVolver = publica
+    ? equipoVolver
+      ? 'Volver al equipo'
+      : 'Volver al campeonato'
+    : 'Ir a Estadísticas'
   const nombre = `${jugador.nombre} ${jugador.apellido || ''}`.trim()
   return (
     <>
       <CabeceraFicha
         nombre={nombre}
         imagen={jugador.foto}
-        volver="../estadisticas"
-        textoVolver="Ir a Estadísticas"
+        iniciales={publica ? inicialesJugador(jugador) : undefined}
+        volver={volver}
+        textoVolver={textoVolver}
       />
       <div className="grid gap-4 xl:grid-cols-2">
         <Tarjeta as="section">
@@ -272,7 +355,7 @@ export function FichaJugador({ jugador, equipos, totales }) {
         <Tarjeta as="section">
           <h3 className="mb-4 font-titulo text-xl font-bold">Estadísticas del campeonato</h3>
           <Indicadores
-            datos={estadisticas.map(([campo, etiqueta]) => [etiqueta, totales[campo] ?? '—'])}
+            datos={estadisticas.map(([campo, etiqueta]) => [etiqueta, totales?.[campo] ?? '—'])}
           />
         </Tarjeta>
       </div>
@@ -282,6 +365,7 @@ export function FichaJugador({ jugador, equipos, totales }) {
 
 export function JugadorPublicoPage({ publica = true }) {
   const { ligaId, jugadorId } = useParams()
+  const { state } = useLocation()
   const consultar = useCallback(
     () =>
       publica
@@ -305,6 +389,8 @@ export function JugadorPublicoPage({ publica = true }) {
           jugador={consulta.datos.jugador}
           equipos={consulta.datos.equipos}
           totales={consulta.datos.estadisticas}
+          publica={publica}
+          equipoOrigen={state?.equipoOrigen}
         />
       )}
     </>

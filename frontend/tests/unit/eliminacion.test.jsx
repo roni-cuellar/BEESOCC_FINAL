@@ -356,7 +356,7 @@ it('auditoría representa responsables, siembra, plazas, clasificados y tandas s
   expect(html).not.toContain('<button')
 })
 
-it('partidos del cuadro no ofrecen cambiar equipos ni jornada y el árbitro encuentra el cuadro', () => {
+it('partidos del cuadro no ofrecen cambiar equipos ni jornada y el árbitro entra a Partidos', () => {
   const html = render(
     <PartidoForm
       partido={{ ...partido, llave_id: 10 }}
@@ -383,7 +383,8 @@ it('partidos del cuadro no ofrecen cambiar equipos ni jornada y el árbitro encu
       ]}
     />,
   )
-  expect(lista).toContain('/mis-arbitrajes/4/cuadro')
+  expect(lista).toContain('/mis-arbitrajes/4/partidos')
+  expect(lista).not.toContain('/mis-arbitrajes/4/cuadro')
 })
 
 it.each(['/ligas/4/cuadro', '/mis-arbitrajes/4/cuadro'])(

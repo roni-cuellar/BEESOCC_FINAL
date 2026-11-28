@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { urlImagen } from '../services/api'
-function ImagenEntidad({ ruta, nombre, className = '', decorativa = false }) {
+function ImagenEntidad({ ruta, nombre, className = '', decorativa = false, iniciales }) {
   const [fallo, setFallo] = useState('')
   const src = urlImagen(ruta)
   return src && fallo !== src ? (
@@ -17,7 +17,7 @@ function ImagenEntidad({ ruta, nombre, className = '', decorativa = false }) {
       aria-hidden={decorativa || undefined}
       aria-label={decorativa ? undefined : 'Sin imagen de ' + nombre}
     >
-      {nombre?.trim().slice(0, 2).toUpperCase() || 'BE'}
+      {iniciales || nombre?.trim().slice(0, 2).toUpperCase() || 'BE'}
     </span>
   )
 }

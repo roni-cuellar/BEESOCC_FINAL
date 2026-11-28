@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import api, { mensajeError } from '../../src/services/api'
 import arbitroService from '../../src/services/arbitroService'
 import partidoService from '../../src/services/partidoService'
@@ -9,6 +9,7 @@ import { jugadoresDelEvento, golesParaAsistencia, tiposEvento } from '../../src/
 import AccionesEstadoPartido from '../../src/components/AccionesEstadoPartido'
 import EventoForm from '../../src/components/EventoForm'
 import PartidoCard from '../../src/components/PartidoCard'
+import PartidosArbitrajePage from '../../src/pages/PartidosArbitrajePage'
 import AppRoutes from '../../src/routes/AppRoutes'
 import useAuthStore from '../../src/stores/useAuthStore'
 
@@ -126,6 +127,7 @@ it('las tarjetas arbitrales enlazan al panel privado y conservan equipos y fecha
   expect(html).toContain('Águilas')
   expect(html).toContain('Leones')
   expect(html).toContain('/mis-arbitrajes/4/partidos/3')
+  expect(html).toContain('CONTROLAR PARTIDO')
   expect(html).not.toContain('href="/ligas/')
 })
 it('consulta lista y plantillas en endpoints privados sin consultas administrativas', async () => {
@@ -139,9 +141,14 @@ it('consulta lista y plantillas en endpoints privados sin consultas administrati
       config,
     }
   }
+  await arbitroService.equipos(4)
   expect(await arbitroService.partidos(4)).toEqual([partido])
   expect(await arbitroService.plantillas(3)).toEqual(plantillas)
-  expect(rutas).toEqual(['/mis-arbitrajes/4/partidos', '/partidos/3/plantillas-arbitrales'])
+  expect(rutas).toEqual([
+    '/mis-arbitrajes/4/equipos',
+    '/mis-arbitrajes/4/partidos',
+    '/partidos/3/plantillas-arbitrales',
+  ])
 })
 it.each(Object.keys(tiposEvento))(
   'envía %s y permite recargar marcador y eventos con los servicios existentes',
@@ -187,7 +194,31 @@ it.each([401, 403, 404, 409, 422])(
     expect(mensajeError(error)).toBeTruthy()
   },
 )
-it.each(['/mis-arbitrajes/4/partidos', '/mis-arbitrajes/4/partidos/3'])(
+it.each([
+  ['eliminacion_directa', 'cuadro'],
+  ['grupos_eliminacion', 'grupos'],
+  ['todos_contra_todos', null],
+])('enlaza a la certificación arbitral según el formato %s', (formato, ruta) => {
+  const html = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/mis-arbitrajes/4/partidos']}>
+      <Routes>
+        <Route element={<Outlet context={{ liga: { formato } }} />}>
+          <Route path="/mis-arbitrajes/:ligaId/partidos" element={<PartidosArbitrajePage />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  )
+  if (ruta) expect(html).toContain(`href="/mis-arbitrajes/4/${ruta}"`)
+  else expect(html).not.toContain('Consultar cuadro y penales')
+  expect(html).not.toContain('href="/ligas/')
+})
+
+it.each([
+  '/mis-arbitrajes/4/partidos',
+  '/mis-arbitrajes/4/partidos/3',
+  '/mis-arbitrajes/4/cuadro',
+  '/mis-arbitrajes/4/grupos',
+])(
   'protege la sesión en %s',
   (ruta) => {
     useAuthStore.setState({ usuario: null, verificado: false })

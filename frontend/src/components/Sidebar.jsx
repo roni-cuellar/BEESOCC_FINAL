@@ -13,12 +13,39 @@ const enlaces = [
   ['tabla', 'Tabla de posiciones', 'tabla'],
   ['estadisticas', 'Estadísticas', 'estadisticas'],
 ]
-function Sidebar({ ligaId, abierta, onCerrar, eliminacion = false, grupos = false }) {
-  const modulos = grupos
-    ? enlaces.map((e) => (e[0] === 'tabla' ? ['grupos', 'Grupos y eliminación', 'tabla'] : e))
-    : eliminacion
-      ? enlaces.map((e) => (e[0] === 'tabla' ? ['cuadro', 'Cuadro eliminatorio', 'tabla'] : e))
-      : enlaces
+const enlacesEspectador = [
+  ['', 'Inicio', 'resumen'],
+  ['clasificacion', 'Clasificación', 'tabla'],
+  ['estadisticas', 'Estadísticas', 'estadisticas'],
+]
+const claseEnlacePie = 'flex min-h-11 items-center rounded-xl px-3 text-green-100 hover:bg-white/10'
+
+function Sidebar({
+  ligaId,
+  abierta,
+  onCerrar,
+  eliminacion = false,
+  grupos = false,
+  arbitral = false,
+  espectador = false,
+  conSesion = true,
+}) {
+  const inicio = espectador ? '/campeonatos' : arbitral ? '/mis-arbitrajes' : '/mis-ligas'
+  const base = espectador || arbitral ? inicio : '/ligas'
+  const textoInicio = espectador
+    ? 'Ver campeonatos'
+    : arbitral
+      ? 'Volver a Mis arbitrajes'
+      : 'Mis ligas'
+  const modulos = espectador
+    ? enlacesEspectador
+    : arbitral
+      ? enlaces.filter(([ruta]) => ruta === 'equipos' || ruta === 'partidos')
+      : grupos
+        ? enlaces.map((e) => (e[0] === 'tabla' ? ['grupos', 'Grupos y eliminación', 'tabla'] : e))
+        : eliminacion
+          ? enlaces.map((e) => (e[0] === 'tabla' ? ['cuadro', 'Cuadro eliminatorio', 'tabla'] : e))
+          : enlaces
   const panel = useRef(null)
   useEffect(() => {
     const escritorio = window.matchMedia('(min-width:1024px)')
@@ -81,8 +108,19 @@ function Sidebar({ ligaId, abierta, onCerrar, eliminacion = false, grupos = fals
         }
       >
         <div className="mb-8 flex items-center justify-between gap-2">
-          <Link className="marca-logo w-40" to="/mis-ligas" onClick={onCerrar}>
-            <img src={logo} alt="BEESOCC, Mis Ligas" width="1448" height="1086" />
+          <Link className="marca-logo w-40" to={inicio} onClick={onCerrar}>
+            <img
+              src={logo}
+              alt={
+                espectador
+                  ? 'BEESOCC, campeonatos'
+                  : arbitral
+                    ? 'BEESOCC, Mis arbitrajes'
+                    : 'BEESOCC, Mis Ligas'
+              }
+              width="1448"
+              height="1086"
+            />
           </Link>
           <button
             type="button"
@@ -96,11 +134,15 @@ function Sidebar({ ligaId, abierta, onCerrar, eliminacion = false, grupos = fals
         <p className="mb-3 px-3 text-[10px] font-semibold tracking-[.16em] text-green-200">
           EL CAMPEONATO
         </p>
-        <nav className="grid gap-1.5" aria-label="Módulos de la liga">
+        <nav
+          className="grid gap-1.5"
+          aria-label={espectador ? 'Navegación del espectador' : 'Módulos de la liga'}
+        >
           {modulos.map(([ruta, texto, icono]) => (
             <NavLink
               key={ruta}
-              to={'/ligas/' + ligaId + '/' + ruta}
+              to={base + '/' + ligaId + (ruta ? '/' + ruta : '')}
+              end={!ruta}
               onClick={onCerrar}
               className={({ isActive }) =>
                 'flex min-h-12 items-center gap-3 rounded-xl border px-3 text-sm transition-colors hover:bg-white/10 ' +
@@ -115,26 +157,32 @@ function Sidebar({ ligaId, abierta, onCerrar, eliminacion = false, grupos = fals
           ))}
         </nav>
         <div className="mt-auto grid gap-1 border-t border-white/15 pt-5 text-sm">
-          <Link
-            className="flex min-h-11 items-center rounded-xl px-3 text-green-100 hover:bg-white/10"
-            to="/mis-ligas"
-            onClick={onCerrar}
-          >
-            Mis ligas
+          <Link className={claseEnlacePie} to={inicio} onClick={onCerrar}>
+            {textoInicio}
           </Link>
-          <Link
-            className="flex min-h-11 items-center rounded-xl px-3 text-green-100 hover:bg-white/10"
-            to="/seleccion-roles"
-            onClick={onCerrar}
-          >
-            Cambiar rol
-          </Link>
-          <SalirSesion className="flex min-h-11 items-center rounded-xl px-3 text-green-100 hover:bg-white/10" />
-          <p className="mt-5 px-3 text-[9px] leading-5 tracking-wider text-green-200">
-            TODO TU CAMPEONATO
-            <br />
-            EN UN SOLO LUGAR.
-          </p>
+          {conSesion ? (
+            <>
+              <Link className={claseEnlacePie} to="/seleccion-roles" onClick={onCerrar}>
+                Cambiar rol
+              </Link>
+              <SalirSesion
+                etiqueta={arbitral ? 'Cerrar sesión' : undefined}
+                className={claseEnlacePie}
+                onCerrar={espectador ? onCerrar : undefined}
+              />
+            </>
+          ) : (
+            <Link className={claseEnlacePie} to="/login" onClick={onCerrar}>
+              Iniciar sesión
+            </Link>
+          )}
+          {!arbitral && !espectador && (
+            <p className="mt-5 px-3 text-[9px] leading-5 tracking-wider text-green-200">
+              TODO TU CAMPEONATO
+              <br />
+              EN UN SOLO LUGAR.
+            </p>
+          )}
         </div>
       </aside>
     </>

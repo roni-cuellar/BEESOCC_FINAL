@@ -77,10 +77,10 @@ function PartidoCard({ partido, ligaId, publica = false, arbitral = false }) {
       </p>
       {!publica && (
         <Link
-          className="enlace-texto"
+          className={arbitral ? 'boton boton-verde min-h-12 w-full justify-center' : 'enlace-texto'}
           to={(arbitral ? '/mis-arbitrajes/' : '/ligas/') + ligaId + '/partidos/' + partido.id}
         >
-          Ver partido y eventos
+          {arbitral ? 'CONTROLAR PARTIDO' : 'Ver partido y eventos'}
         </Link>
       )}
     </article>

@@ -1,51 +1,34 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import arbitroService from '../services/arbitroService'
 import { mensajeError } from '../services/api'
-import { Boton, Tarjeta } from '../components/ui'
+import { Boton } from '../components/ui'
 import EncabezadoPagina from '../components/layout/EncabezadoPagina'
+import Aviso from '../components/Aviso'
 import EstadoVista from '../components/EstadoVista'
 
 export function ListaArbitrajes({ asignaciones }) {
   return (
     <div className="grid gap-5 md:grid-cols-2">
       {asignaciones.map((a) => (
-        <Tarjeta key={a.id}>
+        <Link
+          key={a.id}
+          className="grid gap-3 rounded-2xl border border-borde border-l-4 border-l-marca bg-white p-5 text-marca-oscuro shadow-sm transition-colors hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marca"
+          to={'/mis-arbitrajes/' + a.campeonato.id + '/partidos'}
+        >
           <h2 className="font-titulo text-xl font-bold break-words">{a.campeonato.nombre}</h2>
-          <p className="mt-3 text-sm text-gris">
-            Temporada {a.campeonato.temporada} · {a.campeonato.estado.replaceAll('_', ' ')}
-          </p>
-          <p className="mt-3 text-sm">
-            Autorización vigente desde {new Date(a.fecha_inicio).toLocaleDateString('es-CO')}.
-          </p>
-          <Link
-            className="enlace-texto mt-4 inline-flex min-h-11 items-center"
-            to={'/mis-arbitrajes/' + a.campeonato.id + '/partidos'}
-          >
-            Controlar partidos
-          </Link>
-          {a.campeonato.formato === 'grupos_eliminacion' && (
-            <Link
-              className="enlace-texto mt-4 ml-4 inline-flex min-h-11 items-center"
-              to={'/mis-arbitrajes/' + a.campeonato.id + '/grupos'}
-            >
-              Grupos, desempates y cuadro
-            </Link>
-          )}
-          {a.campeonato.formato === 'eliminacion_directa' && (
-            <Link
-              className="enlace-texto mt-4 ml-4 inline-flex min-h-11 items-center"
-              to={'/mis-arbitrajes/' + a.campeonato.id + '/cuadro'}
-            >
-              Cuadro y penales
-            </Link>
-          )}
-        </Tarjeta>
+          <p className="text-sm text-gris">Temporada {a.campeonato.temporada}</p>
+          <span className={'estado justify-self-start estado-' + a.campeonato.estado}>
+            {a.campeonato.estado.replaceAll('_', ' ')}
+          </span>
+          <span className="mt-1 font-semibold">Abrir partidos →</span>
+        </Link>
       ))}
     </div>
   )
 }
 export default function MisArbitrajesPage() {
+  const { state } = useLocation()
   const [asignaciones, setAsignaciones] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -94,6 +77,7 @@ export default function MisArbitrajesPage() {
           </Boton>
         }
       />
+      <Aviso error={state?.avisoArbitral} />
       <EstadoVista
         cargando={cargando}
         error={error}

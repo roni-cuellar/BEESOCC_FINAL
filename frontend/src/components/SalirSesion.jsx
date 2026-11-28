@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import useAuthStore from '../stores/useAuthStore'
 
-export default function SalirSesion({ className, onCerrar }) {
+export default function SalirSesion({ className, onCerrar, etiqueta = 'Salir' }) {
   const navegar = useNavigate()
   const { salir, cargando, error } = useAuthStore()
   async function cerrar() {
@@ -13,7 +13,7 @@ export default function SalirSesion({ className, onCerrar }) {
   return (
     <>
       <button type="button" className={className} disabled={cargando} onClick={cerrar}>
-        {cargando ? 'Saliendo…' : 'Salir'}
+        {cargando ? 'Saliendo…' : etiqueta}
       </button>
       {error && (
         <p role="alert" className="text-sm">

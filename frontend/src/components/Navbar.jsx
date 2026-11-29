@@ -6,6 +6,7 @@ import { Boton } from './ui'
 import SalirSesion from './SalirSesion'
 import useAuthStore from '../stores/useAuthStore'
 
+// Muestra la navegacion de la pagina de inicio
 function Navbar() {
   const [abierto, setAbierto] = useState(false)
   const control = useRef(null)

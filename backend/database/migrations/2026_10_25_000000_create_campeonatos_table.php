@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Crea la tabla de campeonatos.
+    // Crea la tabla de campeonatos
     public function up(): void
     {
         Schema::create('campeonatos', function (Blueprint $table) {
@@ -20,7 +20,7 @@ return new class extends Migration
         });
     }
 
-    // Revierte la creación de la tabla si se ejecuta un rollback.
+    // Revierte la creacion de la tabla si se ejecuta un rollback
     public function down(): void
     {
         Schema::dropIfExists('campeonatos');

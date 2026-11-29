@@ -5,6 +5,7 @@ import './styles/inicio.css'
 import './styles/aplicacion.css'
 import './styles/tailwind.css'
 
+// Conecta las rutas con el estado de la sesion
 function App() {
   return (
     <BrowserRouter>

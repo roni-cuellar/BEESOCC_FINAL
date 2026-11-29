@@ -1,6 +1,7 @@
 import { Tarjeta } from './ui'
 import Icono from './Icono'
 
+// Muestra el resumen deportivo del campeonato
 export default function ResumenDeportivo({ equipos, jugadores, partidos, arbitros, cargando }) {
   return (
     <div

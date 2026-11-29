@@ -29,7 +29,7 @@ try {
         throw $error;
     }
 }
-// La misma cuenta tampoco puede autenticarse contra el servidor principal.
+// La misma cuenta tampoco puede autenticarse contra el servidor principal
 try {
     $conexion = config('database.connections.mysql');
     new PDO('mysql:host=127.0.0.1;port=3306;dbname=beesocc_v2;charset=utf8mb4', $conexion['username'], $conexion['password']);
@@ -47,7 +47,7 @@ if (Artisan::call('migrate', ['--database' => 'mysql', '--force' => true]) !== 0
 }
 $fixture = DB::transaction(function () {
     $usuarios = [];
-    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal.
+    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal
     $clave = hash_hmac('sha256', 'sprint52-login', config('app.key'));
     foreach (['admin' => 'Organizador ficticio 5.2', 'arbitro' => 'Árbitro ficticio 5.2', 'ajeno' => 'Ajeno ficticio 5.2'] as $rol => $nombre) {
         $usuarios[$rol] = User::create(['name' => $nombre, 'email' => $rol.'@sprint52.example.test', 'password' => $clave]);

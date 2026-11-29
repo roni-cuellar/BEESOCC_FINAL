@@ -6,6 +6,7 @@ use App\Models\AuditoriaCambio;
 use App\Models\Grupo;
 use Illuminate\Support\Facades\Gate;
 
+// Calcula las clasificaciones de la fase de grupos
 class TablaGruposService
 {
     public function calcular(Grupo $grupo, bool $soloOficiales = false): array
@@ -27,7 +28,7 @@ class TablaGruposService
         $fase = $grupo->fase;
         abort_unless($fase->tipo === 'grupos' && $fase->campeonato->formato === 'grupos_eliminacion', 409, 'La tabla requiere una fase de grupos.');
         $miembros = $grupo->equipos()->with('inscripcion.equipo')->get();
-        // La sanción posterior al cuadro no reescribe la elegibilidad de su fase de origen.
+        // La sancion posterior al cuadro no reescribe la elegibilidad de su fase de origen
         $generacion = AuditoriaCambio::where('entidad_tipo', 'fase')->where('entidad_id', $fase->id)->where('accion', 'generar_eliminacion_grupos')->latest('id')->first();
         $estadosHistoricos = $generacion ? AuditoriaCambio::where('campeonato_id', $fase->campeonato_id)->where('accion', 'inactivar_equipo')->where('id', '>', $generacion->id)->get()->mapWithKeys(fn ($a) => [$a->entidad_id => $a->anterior_json['estado']])->all() : [];
         $tabla = [];
@@ -91,7 +92,7 @@ class TablaGruposService
         $ordenadas = $pendientes = [];
         $usados = [];
         $posicion = 1;
-        // Los expedientes independientes dependen solo del calendario regular.
+        // Los expedientes independientes dependen solo del calendario regular
         $huellaRegular = $huella;
         foreach ($bloques as $bloque) {
             $resolucion = app(DesempateGrupoService::class)->resolver($grupo, $bloque, $posicion, $huellaRegular, $completa);

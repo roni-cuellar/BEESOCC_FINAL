@@ -2,6 +2,7 @@ import { useState } from 'react'
 import EventoForm from './EventoForm'
 import { descripcionOperacion } from '../utils/correcciones'
 
+// Reune las acciones de correccion del partido
 export default function OperacionesCorreccion({
   partido,
   eventos,

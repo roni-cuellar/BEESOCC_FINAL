@@ -5,11 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+// Representa los datos y relaciones de configuracion campeonato
 class ConfiguracionCampeonato extends Model
 {
     protected $table = 'configuracion_campeonato';
 
-    // Campos permitidos para asignación masiva.
+    // Campos permitidos para asignacion masiva
     protected $fillable = [
         'campeonato_id',
         'numero_vueltas',
@@ -34,7 +35,7 @@ class ConfiguracionCampeonato extends Model
         ];
     }
 
-    // La configuración pertenece a un campeonato.
+    // La configuracion pertenece a un campeonato
     public function campeonato(): BelongsTo
     {
         return $this->belongsTo(Campeonato::class);

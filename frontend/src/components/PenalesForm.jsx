@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Boton, Campo } from './ui'
 import { nombrePlaza } from '../utils/eliminacion'
 
+// Recoge los tantos de la tanda antes de certificarla
 export default function PenalesForm({ fase, llave, ronda, nombresPlazas, onConfirmar, bloqueado }) {
   const [datos, setDatos] = useState({ penales_plaza_1: '', penales_plaza_2: '', motivo: '' })
   const validos =

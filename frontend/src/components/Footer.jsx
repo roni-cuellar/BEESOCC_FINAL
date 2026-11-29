@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import logo from '../assets/branding/logo.png'
+// Muestra el pie de la pagina publica
 function Footer() {
   const [anio] = useState(() => new Date().getFullYear())
   return (

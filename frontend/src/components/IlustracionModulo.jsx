@@ -9,6 +9,7 @@ import desempates from '../assets/branding/optimizadas/penales-desempates.png'
 import plantillas from '../assets/branding/optimizadas/plantillas.png'
 import publico from '../assets/branding/optimizadas/consulta-publica.png'
 
+// Muestra la imagen asociada a la seccion
 const ilustraciones = {
   campeonatos,
   equipos,
@@ -31,7 +32,7 @@ export default function IlustracionModulo({ tipo }) {
       ? 384
       : 256
 
-  // Acompaña un título visible: es decorativa y no repite su lectura accesible.
+  // Acompana un titulo visible: es decorativa y no repite su lectura accesible
   return (
     <img
       src={imagen}

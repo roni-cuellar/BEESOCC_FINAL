@@ -32,7 +32,7 @@ import PartidoDetallePage from '../pages/PartidoDetallePage'
 import CalendarioPage from '../pages/CalendarioPage'
 import TablaPage from '../pages/TablaPage'
 import EstadisticasPage from '../pages/EstadisticasPage'
-import CampeonatosPublicosPage from '../pages/CampeonatosPublicosPage'
+import CampeonatosPublicosPage, { CatalogoEspectador } from '../pages/CampeonatosPublicosPage'
 import DetallePublicoPage, { ResumenPublicoPage } from '../pages/DetallePublicoPage'
 import EliminacionPage from '../pages/EliminacionPage'
 import GruposPage from '../pages/GruposPage'
@@ -40,6 +40,7 @@ import DeportePublicoPage from '../pages/DeportePublicoPage'
 import SeleccionRolesPage from '../pages/SeleccionRolesPage'
 import { EquipoPublicoPage, JugadorPublicoPage } from '../pages/FichasPublicasPage'
 
+// Separa las rutas de acceso, administracion, arbitraje y consulta publica
 function PublicLayout() {
   return (
     <>
@@ -90,7 +91,6 @@ function AppRoutes() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<InicioPage />} />
-        <Route path="/campeonatos" element={<CampeonatosPublicosPage />} />
         <Route
           path="*"
           element={
@@ -104,15 +104,20 @@ function AppRoutes() {
           }
         />
       </Route>
-      <Route path="/campeonatos/:ligaId" element={<DetallePublicoPage />}>
-        <Route index element={<ResumenPublicoPage />} />
-        <Route path="clasificacion" element={<DeportePublicoPage />} />
-        <Route path="estadisticas" element={<EstadisticasPage publica />} />
-        <Route path="equipos/:equipoId" element={<EquipoPublicoPage />} />
-        <Route path="jugadores/:jugadorId" element={<JugadorPublicoPage />} />
-        {['tabla', 'grupos', 'cuadro'].map((ruta) => (
-          <Route key={ruta} path={ruta} element={<Navigate to="../clasificacion" replace />} />
-        ))}
+      <Route element={<CatalogoEspectador />}>
+        <Route element={<AplicacionLayout catalogo />}>
+          <Route path="/campeonatos" element={<CampeonatosPublicosPage />} />
+        </Route>
+        <Route path="/campeonatos/:ligaId" element={<DetallePublicoPage />}>
+          <Route index element={<ResumenPublicoPage />} />
+          <Route path="clasificacion" element={<DeportePublicoPage />} />
+          <Route path="estadisticas" element={<EstadisticasPage publica />} />
+          <Route path="equipos/:equipoId" element={<EquipoPublicoPage />} />
+          <Route path="jugadores/:jugadorId" element={<JugadorPublicoPage />} />
+          {['tabla', 'grupos', 'cuadro'].map((ruta) => (
+            <Route key={ruta} path={ruta} element={<Navigate to="../clasificacion" replace />} />
+          ))}
+        </Route>
       </Route>
       <Route element={<AccesoLayout />}>
         <Route path="/login" element={<LoginPage />} />

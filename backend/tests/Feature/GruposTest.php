@@ -313,7 +313,7 @@ class GruposTest extends BackendTestCase
     {
         $e = $this->preparar(4, 1, 2);
         $this->calendario($e);
-        // A y B igualan puntos, DG y GF; A ganó su enfrentamiento directo.
+        // A y B igualan puntos, DG y GF; A gano su enfrentamiento directo
         $marcadores = ['0:1' => [1, 0], '0:2' => [0, 1], '0:3' => [1, 0], '1:2' => [1, 0], '1:3' => [1, 0], '2:3' => [0, 0]];
         foreach (Partido::with('participantes')->get() as $p) {
             $a = array_search($p->participantes->firstWhere('rol', 'local')->campeonato_equipo_id, $e['ids']);
@@ -353,7 +353,7 @@ class GruposTest extends BackendTestCase
     {
         $e = $this->preparar(4);
         $this->patchJson('/api/inscripciones-equipos/'.$e['ids'][0], ['estado' => 'retirado'])->assertConflict();
-        // Retiro histórico inconsistente; la API ya impide producirlo.
+        // Retiro historico inconsistente; la API ya impide producirlo
         CampeonatoEquipo::whereKey($e['ids'][0])->update(['estado' => 'retirado']);
         $this->postJson('/api/fases/'.$e['fase']['id'].'/generar-calendario-grupos')->assertConflict();
         $this->getJson('/api/fases/'.$e['fase']['id'].'/clasificacion-grupos')->assertOk()->assertJsonPath('lista_para_clasificar', false);
@@ -473,7 +473,7 @@ class GruposTest extends BackendTestCase
         $eventos = $this->oficializar($e, $p);
         $this->oficializar($e, Partido::whereKeyNot($p->id)->firstOrFail());
         $this->clasificar($e);
-        // Simula una etapa posterior: la API todavía no genera estos cruces.
+        // Simula una etapa posterior: la API todavia no genera estos cruces
         $posterior = Fase::create(['campeonato_id' => $e['campeonato']['id'], 'nombre' => 'Posterior', 'orden' => 2, 'tipo' => 'eliminacion', 'estado' => 'en_curso']);
         $ronda = $posterior->rondas()->create(['numero' => 1, 'nombre' => 'Final', 'modalidad' => 'unico', 'desempate' => 'penales']);
         $llave = $ronda->llaves()->create(['numero' => 1]);

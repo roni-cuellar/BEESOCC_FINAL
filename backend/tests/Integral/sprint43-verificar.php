@@ -17,7 +17,7 @@ $pdo = DB::connection()->getPdo();
 $despues = instantanea($pdo, $manifesto['antes']);
 foreach ($manifesto['antes'] as $tabla => $antes) {
     if ($tabla === 'migrations') {
-        continue; // El registro adicional ya se comprobó en el restaurador.
+        continue; // El registro adicional ya se comprobo en el restaurador
     }
     if ($despues[$tabla]['cantidad'] !== $antes['cantidad'] || $despues[$tabla]['sha256'] !== $antes['sha256']) {
         throw new RuntimeException('Cambió una referencia original de '.$tabla);
@@ -26,7 +26,7 @@ foreach ($manifesto['antes'] as $tabla => $antes) {
         throw new RuntimeException('Cambió una estructura anterior de '.$tabla);
     }
 }
-// El ALTER debe conservar las definiciones de columnas, índices y FK anteriores del partido.
+// El ALTER debe conservar las definiciones de columnas, indices y FK anteriores del partido
 foreach (explode("\n", $manifesto['antes']['partidos']['estructura']) as $linea) {
     $linea = rtrim(trim($linea), ',');
     if (str_starts_with($linea, '`') || str_starts_with($linea, 'PRIMARY ') || str_starts_with($linea, 'UNIQUE ') || str_starts_with($linea, 'KEY ') || str_starts_with($linea, 'CONSTRAINT ')) {

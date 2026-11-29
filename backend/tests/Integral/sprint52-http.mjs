@@ -1,4 +1,4 @@
-// HTTP de red real; las cookies y claves solo viven en memoria o en TEMP privado.
+// HTTP de red real; las cookies y claves solo viven en memoria o en TEMP privado
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { readFile, writeFile, access } from 'node:fs/promises'
@@ -18,7 +18,7 @@ const modo = process.argv[2]
 assert.ok(['grupos', 'compatibilidad', 'correcciones', 'carreras'].includes(modo))
 const pruebas = []
 function comprobar(nombre, r, esperado = 200) {
-  // No imprimir cuerpos que puedan contener información de sesión.
+  // No imprimir cuerpos que puedan contener informacion de sesion
   assert.equal(r.estado, esperado, `${nombre}: HTTP ${r.estado}, esperado ${esperado}; mensaje: ${r.datos?.message || ''}`)
   pruebas.push({ prueba: nombre, estado: esperado })
   return r.datos
@@ -119,7 +119,7 @@ async function carrera(caso, t, ruta, datos, esperado) {
   let error = ''
   proceso.stderr.on('data', x => { error += x })
   const terminado = new Promise((resolve, reject) => { proceso.on('error', reject); proceso.on('exit', codigo => codigo === 0 ? resolve() : reject(new Error('Falló barrera ' + caso + ': ' + error))) })
-  // Evita un rechazo sin observador mientras se espera la admisión.
+  // Evita un rechazo sin observador mientras se espera la admision
   terminado.catch(() => {})
   try {
     const limite = Date.now() + 15000

@@ -10,6 +10,7 @@ import Confirmacion from '../components/Confirmacion'
 import ConfiguracionForm from '../components/ConfiguracionForm'
 import Icono from '../components/Icono'
 
+// Muestra los partidos del campeonato en el calendario
 function CalendarioPage() {
   const { ligaId } = useParams()
   const eliminacion = useOutletContext()?.liga?.formato === 'eliminacion_directa'

@@ -1,4 +1,4 @@
-// Solo respuestas simuladas en memoria: ninguna petición alcanza Laravel o MySQL.
+// Solo respuestas simuladas en memoria: ninguna peticion alcanza Laravel o MySQL
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import api from '../../src/services/api'

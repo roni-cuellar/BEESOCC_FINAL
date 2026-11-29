@@ -6,6 +6,7 @@ use App\Models\Partido;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
+// Comprueba los permisos sobre los partidos
 class PartidoPolicy
 {
     public function update(User $user, Partido $partido): bool
@@ -27,7 +28,7 @@ class PartidoPolicy
 
     public function gestionarActa(User $user, Partido $partido): bool
     {
-        // Alias temporal para los flujos actuales; no concede permisos al propietario.
+        // Alias temporal para los flujos actuales; no concede permisos al propietario
         return $this->arbitrar($user, $partido);
     }
 

@@ -1,5 +1,6 @@
 import api from './api'
 
+// Gestiona las solicitudes de registro y sesion
 const raiz = api.defaults.baseURL.replace(/\/api$/, '')
 const csrf = () => api.get(raiz + '/sanctum/csrf-cookie', { baseURL: '' })
 

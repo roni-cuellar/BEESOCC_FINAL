@@ -58,7 +58,7 @@ foreach (['rondas.modalidad' => "enum('unico','ida_vuelta')", 'rondas.desempate'
     detalle42(DB::selectOne('SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=? AND TABLE_NAME=? AND COLUMN_NAME=?', [$base, $tabla, $nombre])->COLUMN_TYPE === $tipo, 'Valores enum: '.$campo);
 }
 detalle42(DB::table('grupos')->count() === 0 && DB::table('fases')->where('tipo', 'grupos')->count() === 0, 'Soporte de grupos sin activación funcional');
-// Regresión del laboratorio: la caché debe usar un prefijo propio aunque provenga de una copia.
+// Regresion del laboratorio: la cache debe usar un prefijo propio aunque provenga de una copia
 $entorno = json_decode(file_get_contents(getenv('BEESOCC_INTEGRAL_CONFIG')), true, flags: JSON_THROW_ON_ERROR);
 detalle42(config('cache.prefix') === $entorno['CACHE_PREFIX'] && str_starts_with(config('cache.prefix'), 'beesocc_'), 'Prefijo de caché aislado');
 DB::beginTransaction();

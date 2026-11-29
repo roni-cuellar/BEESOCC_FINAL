@@ -1,5 +1,6 @@
 import IlustracionModulo from '../IlustracionModulo'
 
+// Comparte el titulo y las acciones de una pagina
 export default function EncabezadoPagina({
   titulo,
   descripcion,

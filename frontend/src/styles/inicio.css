@@ -1,3 +1,4 @@
+/* Define la presentacion de la pagina de inicio */
 .hero {
   display: grid;
   grid-template-columns: 1fr 1.15fr;

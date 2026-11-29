@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import ImagenEntidad from '../ImagenEntidad'
 import '../../styles/tabla-deportiva.css'
 
+// Comparte la presentacion de tablas deportivas
 export function IdentidadDeportiva({ nombre, imagen, to, primaria = false }) {
   const contenido = (
     <>
@@ -29,16 +30,22 @@ export function PuestoDeportivo({ valor }) {
   )
 }
 
-export default function TablaDeportiva({ titulo, descripcionId, children, catalogo = false }) {
+export default function TablaDeportiva({
+  titulo,
+  descripcionId,
+  children,
+  catalogo = false,
+  adaptable = false,
+}) {
   return (
     <div
-      className={catalogo ? 'tabla-deportiva tabla-deportiva-catalogo' : 'tabla-deportiva'}
+      className={`tabla-deportiva${catalogo ? ' tabla-deportiva-catalogo' : ''}${adaptable ? ' tabla-deportiva-adaptable' : ''}`}
       role="region"
-      tabIndex={0}
+      tabIndex={adaptable ? undefined : 0}
       aria-label={titulo}
       aria-describedby={descripcionId}
     >
-      <table>
+      <table role={adaptable ? 'table' : undefined}>
         <caption className="sr-only">{titulo}</caption>
         {children}
       </table>

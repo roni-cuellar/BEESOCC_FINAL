@@ -6,6 +6,7 @@ use App\Models\Fase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Empareja los clasificados de los grupos
 class CrucesGruposService
 {
     public function propagarCorreccion(Fase $eliminacion, array $vista, string $motivo): void

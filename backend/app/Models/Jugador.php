@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Representa los datos y relaciones de los jugadores
 class Jugador extends Model
 {
     public function administrador(): BelongsTo
@@ -15,21 +16,24 @@ class Jugador extends Model
 
     protected $table = 'jugadores';
 
-    // Campos permitidos para asignación masiva.
+    protected $hidden = ['foto_asset_id'];
+
+    // Campos permitidos para asignacion masiva
     protected $fillable = [
         'nombre',
         'apellido',
         'fecha_nacimiento',
         'foto',
+        'foto_asset_id',
     ];
 
-    // Incluye las inscripciones activas y las históricas del jugador.
+    // Incluye las inscripciones activas y las historicas del jugador
     public function plantillas(): HasMany
     {
         return $this->hasMany(Plantilla::class);
     }
 
-    // Convierte la fecha de nacimiento en un objeto de fecha.
+    // Convierte la fecha de nacimiento en un objeto de fecha
     protected function casts(): array
     {
         return [

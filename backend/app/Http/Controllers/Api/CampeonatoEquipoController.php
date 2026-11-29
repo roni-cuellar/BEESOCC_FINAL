@@ -14,8 +14,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Gestiona las inscripciones de equipos en el campeonato
 class CampeonatoEquipoController extends Controller
 {
+    // Lista los registros de inscripciones de equipos
     public function index(Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('view', $campeonato);
@@ -25,6 +27,7 @@ class CampeonatoEquipoController extends Controller
         return response()->json($inscripciones);
     }
 
+    // Guarda un registro de inscripciones de equipos
     public function store(Request $request, Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('update', $campeonato);
@@ -45,7 +48,7 @@ class CampeonatoEquipoController extends Controller
         }
 
         try {
-            // La relación asigna el campeonato indicado en la URL.
+            // La relacion asigna el campeonato indicado en la URL
             $inscripcion = DB::transaction(function () use ($campeonato, $datos) {
                 $campeonato = app(IntegridadCampeonatoService::class)->bloquear($campeonato->id, true);
                 abort_if($campeonato->formato === 'eliminacion_directa' && $campeonato->fases()->whereHas('rondas')->exists(), 409, 'La siembra ya está confirmada; no se agregan inscripciones al cuadro.');
@@ -54,7 +57,7 @@ class CampeonatoEquipoController extends Controller
                 return $campeonato->inscripcionesEquipos()->create(['equipo_id' => $datos['equipo_id'], 'estado' => 'activo']);
             });
         } catch (UniqueConstraintViolationException $exception) {
-            // MySQL también protege contra inscripciones simultáneas duplicadas.
+            // MySQL tambien protege contra inscripciones simultaneas duplicadas
             return response()->json(['message' => 'El equipo ya está inscrito en este campeonato.'], 409);
         }
 
@@ -64,6 +67,7 @@ class CampeonatoEquipoController extends Controller
         ], 201);
     }
 
+    // Consulta el detalle de inscripciones de equipos
     public function show(CampeonatoEquipo $campeonatoEquipo): JsonResponse
     {
         Gate::authorize('update', $campeonatoEquipo);
@@ -71,6 +75,7 @@ class CampeonatoEquipoController extends Controller
         return response()->json($campeonatoEquipo->load(['campeonato', 'equipo']));
     }
 
+    // Actualiza los datos de inscripciones de equipos
     public function update(Request $request, CampeonatoEquipo $campeonatoEquipo): JsonResponse
     {
         Gate::authorize('update', $campeonatoEquipo);
@@ -93,7 +98,7 @@ class CampeonatoEquipoController extends Controller
 
             $antes = $campeonatoEquipo->attributesToArray();
             abort_if($datos['estado'] !== $campeonatoEquipo->estado && (FaseEquipo::where('campeonato_equipo_id', $campeonatoEquipo->id)->exists() || $campeonatoEquipo->participacionesPartidos()->exists()), 409, 'La inscripción ya tiene estructura deportiva; no se altera mediante un retiro ordinario.');
-            // Retirar al equipo conserva su inscripción y su historial.
+            // Retirar al equipo conserva su inscripcion y su historial
             $campeonatoEquipo->update(['estado' => $datos['estado']]);
             $integridad->auditar($campeonato, 'inscripcion', $campeonatoEquipo->id, 'estado_inscripcion', $antes, $campeonatoEquipo->attributesToArray());
 
@@ -105,6 +110,7 @@ class CampeonatoEquipoController extends Controller
         });
     }
 
+    // Elimina o retira el registro de inscripciones de equipos
     public function destroy(CampeonatoEquipo $campeonatoEquipo): JsonResponse
     {
         Gate::authorize('delete', $campeonatoEquipo);

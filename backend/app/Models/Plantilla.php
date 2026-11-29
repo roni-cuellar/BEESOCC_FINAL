@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Representa los datos y relaciones de las plantillas
 class Plantilla extends Model
 {
     protected $table = 'plantillas';
 
     protected $hidden = ['dorsal_vigente'];
 
-    // Campos permitidos para asignación masiva.
+    // Campos permitidos para asignacion masiva
     protected $fillable = [
         'campeonato_equipo_id',
         'jugador_id',
@@ -36,7 +37,7 @@ class Plantilla extends Model
             && (! $this->fecha_salida || $this->fecha_salida->toDateString() >= $fecha);
     }
 
-    // La inscripción del jugador pertenece a un equipo de un campeonato.
+    // La inscripcion del jugador pertenece a un equipo de un campeonato
     public function campeonatoEquipo(): BelongsTo
     {
         return $this->belongsTo(CampeonatoEquipo::class, 'campeonato_equipo_id');

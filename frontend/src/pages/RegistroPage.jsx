@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Boton, Campo } from '../components/ui'
 import useAuthStore from '../stores/useAuthStore'
 
+// Recoge los datos para crear una cuenta
 function RegistroPage() {
   const navegar = useNavigate()
   const { autenticar, cargando, error: errorServidor, limpiarError } = useAuthStore()

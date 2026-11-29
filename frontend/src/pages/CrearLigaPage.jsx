@@ -9,6 +9,7 @@ import EncabezadoPagina from '../components/layout/EncabezadoPagina'
 import ImagenCatalogoForm from '../components/ImagenCatalogoForm'
 import LogoCampeonato from '../components/LogoCampeonato'
 
+// Recoge los datos para crear un campeonato
 function previaLogo({ url, actual }) {
   return (
     <div className="my-3">

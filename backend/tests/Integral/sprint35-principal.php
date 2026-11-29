@@ -1,6 +1,6 @@
 <?php
 
-// Solo lectura sobre la principal: compara estructuras y huellas, sin publicar sus datos.
+// Solo lectura sobre la principal: compara estructuras y huellas, sin publicar sus datos
 require __DIR__.'/sprint33-preflight.php';
 require __DIR__.'/sprint33-instantanea.php';
 $carpeta = getenv('BEESOCC_INTEGRAL_DIR');

@@ -1,5 +1,6 @@
 import api from './api.js'
 import { guardarCatalogo } from './imagenCatalogo.js'
+// Conecta el catalogo de jugadores y las plantillas con la API
 const jugadorService = {
   listar: async () => (await api.get('/jugadores')).data,
   crear: async (datos) => (await guardarCatalogo('/jugadores', datos, 'foto')).jugador,

@@ -8,6 +8,7 @@ use App\Models\FaseEquipo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Comprueba las condiciones para cerrar o cambiar el estado del campeonato
 class CicloCampeonatoService
 {
     public function iniciar(Campeonato $original): Campeonato
@@ -24,7 +25,7 @@ class CicloCampeonatoService
             $jugadores = [];
             foreach ($equipos as $equipo) {
                 Gate::authorize('usar', $equipo->equipo);
-                // Conserva la vigencia DATE inclusiva existente; DP-07 no se redefine.
+                // Conserva la vigencia DATE inclusiva existente; DP-07 no se redefine
                 $plantilla = $equipo->plantillas()->whereDate('fecha_ingreso', '<=', today())->where(fn ($q) => $q->whereNull('fecha_salida')->orWhereDate('fecha_salida', '>=', today()))->orderBy('id')->lockForUpdate()->get();
                 abort_unless($plantilla->count() >= $config->minimo_jugadores, 409, 'Un equipo no alcanza el mínimo de jugadores elegibles.');
                 abort_unless($plantilla->pluck('dorsal')->unique()->count() === $plantilla->count(), 409, 'Hay dorsales elegibles repetidos en la fecha de inicio.');

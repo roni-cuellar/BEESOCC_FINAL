@@ -1,4 +1,4 @@
-// HTTP real con cookies de Sanctum y CSRF; no utiliza adaptadores simulados.
+// HTTP real con cookies de Sanctum y CSRF; no utiliza adaptadores simulados
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 const carpeta = process.env.BEESOCC_INTEGRAL_DIR
@@ -8,7 +8,7 @@ const resultados = []
 async function sesion(rol) {
   let cookies = {}
   const archivo = carpeta + '/sprint32-cookie-' + rol + '.json'
-  try { cookies = JSON.parse(await readFile(archivo, 'utf8')) } catch { /* Primera sesión del ensayo. */ }
+  try { cookies = JSON.parse(await readFile(archivo, 'utf8')) } catch { /* Primera sesion del ensayo */ }
   async function pedir(metodo, ruta, datos, sinCsrf = false) {
     const headers = { Accept: 'application/json', Origin: 'http://beesocc23c-arbitro.localhost:5175',
       Cookie: Object.entries(cookies).map(([k,v]) => k + '=' + v).join('; ') }

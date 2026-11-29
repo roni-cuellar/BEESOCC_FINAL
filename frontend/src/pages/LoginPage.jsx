@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAuthStore from '../stores/useAuthStore'
 import { Boton, Campo } from '../components/ui'
 
+// Recoge los datos para iniciar sesion
 function LoginPage() {
   const navegar = useNavigate()
   const { state } = useLocation()

@@ -24,7 +24,7 @@ foreach (DB::select('SHOW GRANTS') as $fila) {
     if (! str_starts_with($permiso, 'GRANT USAGE ON *.*') && ! str_contains($permiso, 'ON `'.$base.'`.* TO')) {
         throw new RuntimeException('Permisos fuera del laboratorio: detener.');
     }
-    // No se publican cláusulas de autenticación de SHOW GRANTS.
+    // No se publican clausulas de autenticacion de SHOW GRANTS
     $permisos[] = str_starts_with($permiso, 'GRANT USAGE') ? 'USAGE global sin acceso a datos' : 'Privilegios limitados a '.$base;
 }
 try {

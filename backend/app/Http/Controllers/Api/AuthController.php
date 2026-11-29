@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
+// Gestiona el registro y la sesion del usuario
 class AuthController extends Controller
 {
     public function registro(Request $request): JsonResponse

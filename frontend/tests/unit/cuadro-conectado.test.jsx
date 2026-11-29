@@ -71,4 +71,7 @@ it('muestra los escudos y el global de Laravel, y solo destaca un campeón confi
     expect(html).toContain(texto)
   }
   expect(html).not.toContain('Solicitar avance')
+  expect(html).toMatch(/data-ronda="1"><header aria-current="step"/)
+  expect(html).toContain('data-ronda="2" hidden=""')
+  expect(html).toContain('Ganador de Ronda 1 · llave 1')
 })

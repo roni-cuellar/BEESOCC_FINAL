@@ -1,6 +1,6 @@
 <?php
 
-// La principal solo admite SELECT y ajustes de sesión; nunca DDL ni DML.
+// La principal solo admite SELECT y ajustes de sesion; nunca DDL ni DML
 require __DIR__.'/sprint33-preflight.php';
 require __DIR__.'/sprint33-instantanea.php';
 $carpeta = str_replace('\\', '/', getenv('BEESOCC_INTEGRAL_DIR') ?: '');

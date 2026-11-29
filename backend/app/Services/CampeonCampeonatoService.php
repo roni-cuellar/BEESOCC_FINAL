@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AuditoriaCambio;
 use App\Models\Campeonato;
 
+// Agrupa las operaciones de campeon campeonato
 class CampeonCampeonatoService
 {
     public function consultar(Campeonato $liga): ?array

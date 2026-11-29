@@ -1,3 +1,4 @@
+/* Conecta Tailwind con los estilos del proyecto */
 @import 'tailwindcss' important;
 
 @theme {
@@ -11,7 +12,7 @@
   --font-titulo: 'Montserrat', sans-serif;
 }
 
-/* Compatibilidad con los módulos que todavía usan los CSS existentes.
+/* Compatibilidad con los modulos que todavia usan los CSS existentes
    Las utilidades tienen prioridad solo en los elementos que las declaran. */
 @layer base {
   h1,

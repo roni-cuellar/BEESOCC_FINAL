@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { urlImagen } from '../services/api'
+// Muestra la imagen o una alternativa si falta
 function ImagenEntidad({ ruta, nombre, className = '', decorativa = false, iniciales }) {
   const [fallo, setFallo] = useState('')
   const src = urlImagen(ruta)

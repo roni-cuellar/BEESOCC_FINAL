@@ -6,6 +6,7 @@ import EstadoVista from './EstadoVista'
 import HeaderDashboard from './HeaderDashboard'
 import Sidebar from './Sidebar'
 
+// Organiza la navegacion del arbitro dentro del campeonato
 export default function ArbitrajeLayout() {
   const { ligaId } = useParams()
   const [abierta, setAbierta] = useState(false)

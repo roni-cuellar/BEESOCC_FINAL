@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Gestiona los campeonatos y su publicacion
 class CampeonatoController extends Controller
 {
     private const REGLAS_LOGO = [
@@ -26,6 +27,7 @@ class CampeonatoController extends Controller
         'eliminar_imagen.boolean' => 'Indica si deseas quitar el logo.',
     ];
 
+    // Lista los registros de campeonatos
     public function index(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', Campeonato::class);
@@ -34,6 +36,7 @@ class CampeonatoController extends Controller
         return response()->json($campeonatos->makeVisible('codigo_liga'));
     }
 
+    // Guarda un registro de campeonatos
     public function store(Request $request, ImagenCatalogoService $imagenes): JsonResponse
     {
         Gate::authorize('create', Campeonato::class);
@@ -57,7 +60,7 @@ class CampeonatoController extends Controller
         ]);
 
         $datos = $imagenes->aplicar($request, $datos, 'logo', 'beesocc/campeonatos');
-        // El estado inicial lo asigna la base de datos.
+        // El estado inicial lo asigna la base de datos
         $campeonato = $request->user()->campeonatos()->create($datos);
         $campeonato->refresh();
 
@@ -67,6 +70,7 @@ class CampeonatoController extends Controller
         ], 201);
     }
 
+    // Consulta el detalle de campeonatos
     public function show(Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('view', $campeonato);
@@ -74,10 +78,11 @@ class CampeonatoController extends Controller
         return response()->json($campeonato->makeVisible('codigo_liga'));
     }
 
+    // Actualiza los datos de campeonatos
     public function update(Request $request, Campeonato $campeonato, ImagenCatalogoService $imagenes): JsonResponse
     {
         Gate::authorize('update', $campeonato);
-        // Solo se actualizan los campos enviados y validados.
+        // Solo se actualizan los campos enviados y validados
         $datos = $request->validate(self::REGLAS_LOGO + [
             'publicado' => 'prohibited',
             'codigo_liga' => 'missing',
@@ -97,7 +102,7 @@ class CampeonatoController extends Controller
             'in' => 'El formato debe ser todos_contra_todos, eliminacion_directa o grupos_eliminacion.',
         ]);
 
-        // La carga remota puede fallar y no necesita mantener bloqueado el campeonato.
+        // La carga remota puede fallar y no necesita mantener bloqueado el campeonato
         $datos = $imagenes->aplicar($request, $datos, 'logo', 'beesocc/campeonatos');
         $campeonato = DB::transaction(function () use ($campeonato, $datos) {
             $campeonato = app(IntegridadCampeonatoService::class)->bloquear($campeonato->id);
@@ -115,6 +120,7 @@ class CampeonatoController extends Controller
         ]);
     }
 
+    // Elimina o retira el registro de campeonatos
     public function destroy(Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('delete', $campeonato);

@@ -1,86 +1,145 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import partidoService from '../services/partidoService'
-import { mensajeError } from '../services/api'
+import { esResultadoOficial } from '../utils/correcciones'
+import ImagenEntidad from './ImagenEntidad'
 import ResultadoOficial from './ResultadoOficial'
-function PartidoCard({ partido, ligaId, publica = false, arbitral = false }) {
-  const [marcador, setMarcador] = useState(null)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    if (publica) return
-    let vigente = true
-    partidoService
-      .marcador(partido.id)
-      .then((datos) => {
-        if (vigente) setMarcador(datos)
-      })
-      .catch((e) => {
-        if (vigente) setError(mensajeError(e))
-      })
-    return () => {
-      vigente = false
-    }
-  }, [partido.id, partido.updated_at, publica])
-  const participanteLocal = partido.participantes?.find((p) => p.rol === 'local')
-  const participanteVisitante = partido.participantes?.find((p) => p.rol === 'visitante')
-  const local =
-    (publica
-      ? participanteLocal?.equipo?.nombre
-      : participanteLocal?.campeonato_equipo?.equipo?.nombre) || 'Local no definido'
-  const visitante =
-    (publica
-      ? participanteVisitante?.equipo?.nombre
-      : participanteVisitante?.campeonato_equipo?.equipo?.nombre) || 'Visitante no definido'
-  const resultado = publica
-    ? participanteLocal && participanteVisitante
-      ? `${participanteLocal.goles} – ${participanteVisitante.goles}`
-      : '—'
-    : marcador
-      ? marcador.local.goles + ' – ' + marcador.visitante.goles
-      : '—'
+
+// Presenta los equipos, el horario y el resultado del partido
+function EquipoPartido({ equipo, pendiente }) {
+  const nombre = equipo?.nombre || pendiente
   return (
-    <article className="panel partido-card">
-      <div className="fila-entre">
-        <span className="etiqueta">JORNADA {partido.jornada}</span>
-        <span className={'estado estado-' + partido.estado}>
-          {partido.estado.replaceAll('_', ' ')}
-        </span>
-      </div>
-      <div className="partido-equipos">
-        <strong>{local}</strong>
-        <span className="partido-marcador">{resultado}</span>
-        <strong>{visitante}</strong>
-      </div>
+    <div className="partido-equipo">
+      <ImagenEntidad ruta={equipo?.escudo} nombre={nombre} decorativa />
+      <strong>{nombre}</strong>
+    </div>
+  )
+}
+
+function DetallesPublicos({ partido }) {
+  return (
+    <details className="partido-detalles">
+      <summary className="boton boton-borde">Ver detalles</summary>
       <ResultadoOficial partido={partido} />
-      {publica && partido.tipo_resultado === 'administrativo' && partido.marcador_deportivo && (
+      {partido.tipo_resultado === 'administrativo' && partido.marcador_deportivo && (
         <p className="nota">
           Marcador deportivo conservado: {partido.marcador_deportivo.local} –{' '}
           {partido.marcador_deportivo.visitante}
         </p>
       )}
-      {publica && partido.tipo_partido === 'desempate' && (
+      {partido.tipo_partido === 'desempate' && (
         <p className="etiqueta">Partido adicional de desempate</p>
       )}
-      {!publica && error && (
-        <p className="nota" role="alert">
-          {error}
+      {(partido.fecha_hora || partido.lugar) && (
+        <p className="texto-suave">
+          {[
+            partido.fecha_hora &&
+              new Date(partido.fecha_hora).toLocaleString('es-CO', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              }),
+            partido.lugar,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
       )}
-      <p className="texto-suave">
-        {partido.fecha_hora
-          ? new Date(partido.fecha_hora).toLocaleString('es-CO', {
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            })
-          : 'Fecha por programar'}{' '}
-        · {partido.lugar || 'Lugar por definir'}
-      </p>
-      {!publica && (
-        <Link
-          className={arbitral ? 'boton boton-verde min-h-12 w-full justify-center' : 'enlace-texto'}
-          to={(arbitral ? '/mis-arbitrajes/' : '/ligas/') + ligaId + '/partidos/' + partido.id}
+    </details>
+  )
+}
+
+function PartidoCard({
+  partido,
+  ligaId,
+  publica = false,
+  arbitral = false,
+  marcador,
+  equipos,
+  etiqueta,
+}) {
+  const [consulta, setConsulta] = useState(null)
+  const { id, estado, updated_at } = partido
+  const consultar = !publica && marcador === undefined && estado !== 'programado'
+  useEffect(() => {
+    if (!consultar) return
+    let vigente = true
+    partidoService.marcador(id).then(
+      (datos) => {
+        if (vigente) setConsulta({ id, estado, updated_at, datos })
+      },
+      () => {
+        if (vigente) setConsulta(null)
+      },
+    )
+    return () => {
+      vigente = false
+    }
+  }, [consultar, id, estado, updated_at])
+
+  const local = partido.participantes?.find((p) => p.rol === 'local')
+  const visitante = partido.participantes?.find((p) => p.rol === 'visitante')
+  const consultado =
+    consulta?.id === id && consulta.estado === estado && consulta.updated_at === updated_at
+      ? consulta.datos
+      : null
+  const datos = marcador === undefined ? consultado : marcador
+  const golesLocal = datos?.local?.goles ?? local?.goles
+  const golesVisitante = datos?.visitante?.goles ?? visitante?.goles
+  const hayMarcador =
+    estado !== 'programado' &&
+    (estado !== 'cancelado' ||
+      esResultadoOficial(partido) ||
+      golesLocal > 0 ||
+      golesVisitante > 0) &&
+    golesLocal != null &&
+    golesVisitante != null
+
+  return (
+    <article className="panel partido-card">
+      <div className="fila-entre">
+        <span className="etiqueta">
+          {[partido.jornada == null ? null : 'Jornada ' + partido.jornada, etiqueta]
+            .filter(Boolean)
+            .join(' · ') || 'Partido'}
+        </span>
+        <span className={'estado estado-' + estado}>{estado.replaceAll('_', ' ')}</span>
+      </div>
+      <div className="partido-equipos">
+        <EquipoPartido
+          equipo={
+            local?.equipo ?? local?.campeonato_equipo?.equipo ?? equipos?.local ?? datos?.local
+          }
+          pendiente="Local por confirmar"
+        />
+        <span
+          className="partido-marcador"
+          aria-label={hayMarcador ? `Marcador ${golesLocal} a ${golesVisitante}` : 'Sin marcador'}
         >
-          {arbitral ? 'CONTROLAR PARTIDO' : 'Ver partido y eventos'}
+          {hayMarcador ? `${golesLocal} – ${golesVisitante}` : '–'}
+        </span>
+        <EquipoPartido
+          equipo={
+            visitante?.equipo ??
+            visitante?.campeonato_equipo?.equipo ??
+            equipos?.visitante ??
+            datos?.visitante
+          }
+          pendiente="Visitante por confirmar"
+        />
+      </div>
+      {publica ? (
+        <DetallesPublicos
+          partido={{
+            ...partido,
+            marcador_deportivo: partido.marcador_deportivo ?? datos?.marcador_deportivo,
+          }}
+        />
+      ) : (
+        <Link
+          className={`boton ${arbitral ? 'boton-verde' : 'boton-borde'} partido-accion`}
+          to={(arbitral ? '/mis-arbitrajes/' : '/ligas/') + ligaId + '/partidos/' + id}
+        >
+          {arbitral ? 'CONTROLAR PARTIDO' : 'Ver partido'}
         </Link>
       )}
     </article>

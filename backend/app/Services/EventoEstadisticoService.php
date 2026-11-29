@@ -9,6 +9,7 @@ use App\Models\Plantilla;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 
+// Agrupa las operaciones de los eventos deportivos
 class EventoEstadisticoService
 {
     public function validar(array $datos): array
@@ -58,7 +59,7 @@ class EventoEstadisticoService
             && (int) $participante->campeonatoEquipo->campeonato_id === (int) $partido->campeonato_id,
             422, 'El jugador y el equipo participante deben pertenecer al campeonato del partido.');
         if ($tipo === 'autogol') {
-            // El participante es el beneficiado; el jugador pertenece al rival.
+            // El participante es el beneficiado; el jugador pertenece al rival
             $esRival = $partido->participantes()->where('id', '!=', $participante->id)
                 ->where('campeonato_equipo_id', $plantilla->campeonato_equipo_id)->exists();
             abort_unless($esRival && (int) $plantilla->campeonato_equipo_id !== (int) $participante->campeonato_equipo_id,
@@ -71,7 +72,7 @@ class EventoEstadisticoService
 
     private function comprobarVigencia(Partido $partido, Plantilla $plantilla): void
     {
-        // Se conserva el criterio temporal del Sprint 2.3A; DP-07 sigue pendiente.
+        // Se conserva el criterio temporal del Sprint 2.3A; DP-07 sigue pendiente
         $fecha = ($partido->fecha_hora ?? now())->toDateString();
         abort_unless($plantilla->estaVigenteEn($fecha), 422, 'El jugador no está habilitado en la fecha del partido.');
     }

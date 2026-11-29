@@ -13,7 +13,7 @@ vi.mock('../../src/stores/useLigaStore', () => ({
 
 it.each([
   ['calendario', 'Calendario', 'Calendario'],
-  ['grupos', 'Grupos y eliminación', 'Cada grupo, un camino al título.'],
+  ['grupos', 'Grupos y eliminación', 'Fase de grupos'],
 ])('la ruta %s muestra su vista y marca su enlace lateral', (ruta, enlace, titulo) => {
   const html = renderToStaticMarkup(
     <MemoryRouter initialEntries={[`/ligas/2/${ruta}`]}>

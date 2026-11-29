@@ -9,6 +9,7 @@ use App\Models\Partido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Agrupa las operaciones de correccion partido
 class CorreccionPartidoService
 {
     public function solicitar(Partido $partido, array $datos): AutorizacionCorreccion
@@ -74,7 +75,7 @@ class CorreccionPartidoService
             app(ResultadoOficialService::class)->comprobarEventos($partido);
             app(AvanceEliminacionService::class)->revisarCorreccion($partido, $correccion->motivo);
             app(ClasificacionGruposService::class)->revisarCorreccion($partido, $correccion->motivo, $clasificacionAnterior);
-            // Eventos, consumo y bitácora se confirman juntos; un fallo revierte todo.
+            // Eventos, consumo y bitacora se confirman juntos; un fallo revierte todo
             $correccion->estado = 'consumida';
             $correccion->fecha_consumo = now();
             $correccion->save();
@@ -103,7 +104,7 @@ class CorreccionPartidoService
 
     private function bloquear(AutorizacionCorreccion $correccion): array
     {
-        // Mismo orden que la revocación arbitral: campeonato, partido y autorización.
+        // Mismo orden que la revocacion arbitral: campeonato, partido y autorizacion
         $campeonato = app(IntegridadCampeonatoService::class)->bloquear($correccion->partido->campeonato_id);
         $partido = Partido::whereKey($correccion->partido_id)->lockForUpdate()->firstOrFail();
         $partido->setRelation('campeonato', $campeonato);

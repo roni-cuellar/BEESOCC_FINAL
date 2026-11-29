@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Tests\Feature\GruposEliminacionTest;
 
-// Ejecución explícita; nunca forma parte de la suite SQLite predeterminada.
+// Ejecucion explicita; nunca forma parte de la suite SQLite predeterminada
 class GruposEliminacionMariaDb extends GruposEliminacionTest
 {
     private static bool $esquemaCreado = false;

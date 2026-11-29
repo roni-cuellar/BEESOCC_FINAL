@@ -1,5 +1,6 @@
 import api from './api.js'
 import { guardarCatalogo } from './imagenCatalogo.js'
+// Gestiona las solicitudes sobre campeonatos
 const ligaService = {
   requisitosInicio: async (id, datos) =>
     (await api.patch('/campeonatos/' + id + '/requisitos-inicio', datos)).data,

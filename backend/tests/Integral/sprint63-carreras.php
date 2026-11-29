@@ -1,6 +1,6 @@
 <?php
 
-// Procesos Laravel independientes; no simula HTTP ni reemplaza sus pruebas.
+// Procesos Laravel independientes; no simula HTTP ni reemplaza sus pruebas
 use App\Models\AutorizacionCorreccion;
 use App\Models\Campeonato;
 use App\Models\CampeonatoEquipo;
@@ -27,7 +27,7 @@ try {
     fwrite(STDERR, 'Aislamiento no confirmado; detener sin escrituras.'.PHP_EOL);
     exit(1);
 }
-// Un fallo CLI debe devolver error al orquestador, sin imprimir configuración privada.
+// Un fallo CLI debe devolver error al orquestador, sin imprimir configuracion privada
 set_exception_handler(function (Throwable $error) {
     fwrite(STDERR, 'Validación 6.3 fallida: '.get_class($error).PHP_EOL);
     exit(1);
@@ -120,7 +120,7 @@ foreach ($modo === 'ejecutar_grupos' ? ['clasificacion_inactividad'] : ['doble_r
         $b = $a;
     }
     if ($caso === 'clasificacion_inactividad') {
-        // Esta carrera nueva no repite las cuatro anteriores ya acreditadas.
+        // Esta carrera nueva no repite las cuatro anteriores ya acreditadas
         $c = User::findOrFail($admin)->campeonatos()->create(['nombre' => 'Clasificación e inactividad ficticias', 'temporada' => '2026', 'formato' => 'grupos_eliminacion', 'estado' => 'planificacion']);
         $ids = [];
         foreach (array_slice($fixture['equipos'], 0, 4) as $e) {
@@ -181,7 +181,7 @@ foreach ($modo === 'ejecutar_grupos' ? ['clasificacion_inactividad'] : ['doble_r
         do {
             $q = $observador->prepare("SELECT DISTINCT r.trx_mysql_thread_id FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE b.trx_mysql_thread_id=? AND r.trx_state='LOCK WAIT'");
             $q->execute([$bloqueador]);
-            // INNODB_TRX puede conservar una instantánea breve de la carrera anterior.
+            // INNODB_TRX puede conservar una instantanea breve de la carrera anterior
             $esperas = array_values(array_intersect($esperadas, array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN))));
             if (count($esperas) === 2) {
                 break;

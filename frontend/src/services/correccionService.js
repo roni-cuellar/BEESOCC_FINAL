@@ -1,5 +1,6 @@
 import api from './api'
 
+// Consulta y envia acciones de correccion deportiva
 const correccionService = {
   listar: async (partidoId) => (await api.get(`/partidos/${partidoId}/correcciones`)).data,
   auditoria: async (partidoId) => (await api.get(`/partidos/${partidoId}/auditoria`)).data,

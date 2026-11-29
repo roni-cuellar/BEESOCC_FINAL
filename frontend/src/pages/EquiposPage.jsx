@@ -16,6 +16,7 @@ import { InactivarEquipo } from '../components/ResolucionAdministrativa'
 import administrativo from '../services/administrativoService'
 import useLigaStore from '../stores/useLigaStore'
 
+// Gestiona el catalogo de equipos y sus inscripciones
 function EquiposPage() {
   const campeonatoEnCurso = useLigaStore((e) => e.liga?.estado === 'en_curso')
   const [decision, setDecision] = useState(null)

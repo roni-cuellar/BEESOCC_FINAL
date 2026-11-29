@@ -3,6 +3,7 @@ import Aviso from './Aviso'
 import { mensajeError } from '../services/api'
 import { tiposEvento, jugadoresDelEvento, golesParaAsistencia } from '../utils/eventos'
 
+// Recoge los datos del evento deportivo
 function EventoForm({
   partido,
   plantillas,

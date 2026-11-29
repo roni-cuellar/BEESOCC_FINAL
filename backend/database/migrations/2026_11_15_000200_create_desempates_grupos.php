@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Crea la estructura de desempates grupos
     public function up(): void
     {
         Schema::table('fases', function (Blueprint $table) {

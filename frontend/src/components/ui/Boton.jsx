@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+// Comparte la apariencia de los botones de la aplicacion
 const variantes = {
   principal:
     'border-marca-oscuro bg-marca-oscuro text-blanco shadow-sm hover:bg-[#175339] hover:shadow-md',

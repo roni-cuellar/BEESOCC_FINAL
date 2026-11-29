@@ -172,7 +172,7 @@ class CicloCampeonatoTest extends BackendTestCase
         $this->patchJson('/api/plantillas/'.$anterior->id, ['fecha_salida' => today()->toDateString()])->assertOk();
         $this->plantilla($e['ids'][0], null, $anterior->dorsal);
         $this->assertNotNull($anterior->refresh()->fecha_salida);
-        // DP-07: ambos serían elegibles hoy; el inicio se bloquea en lugar de elegir uno.
+        // DP-07: ambos serian elegibles hoy; el inicio se bloquea en lugar de elegir uno
         $this->postJson($e['ruta'].'/iniciar')->assertConflict();
     }
 
@@ -188,7 +188,7 @@ class CicloCampeonatoTest extends BackendTestCase
     public function test_fallo_de_auditoria_revierte_inicio_y_no_deja_fecha_parcial(): void
     {
         $e = $this->preparar();
-        // Falla controlada solo durante esta operación; se conserva el listener inmutable.
+        // Falla controlada solo durante esta operacion; se conserva el listener inmutable
         $evento = 'eloquent.creating: '.AuditoriaCambio::class;
         $dispatcher = AuditoriaCambio::getEventDispatcher();
         $temporal = clone $dispatcher;

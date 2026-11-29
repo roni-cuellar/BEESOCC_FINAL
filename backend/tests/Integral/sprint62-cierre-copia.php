@@ -115,7 +115,7 @@ try {
     if (! $generada['generation'] || DB::selectOne('SELECT COUNT(*) AS n FROM plantillas WHERE (fecha_salida IS NULL AND NOT (dorsal_vigente <=> dorsal)) OR (fecha_salida IS NOT NULL AND dorsal_vigente IS NOT NULL)')->n !== 0) {
         throw new RuntimeException('Generación de dorsal incorrecta.');
     }
-    // DML ficticio reversible únicamente en la copia; no altera sus filas históricas.
+    // DML ficticio reversible unicamente en la copia; no altera sus filas historicas
     $etapa = 'restriccion_fisica';
     DB::beginTransaction();
     try {

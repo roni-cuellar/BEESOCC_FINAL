@@ -21,7 +21,7 @@ class AuthTest extends TestCase
             throw new RuntimeException('Autenticación solo se prueba con SQLite en memoria.');
         }
 
-        // Solo se crea el esquema de usuarios en memoria; MySQL no se toca.
+        // Solo se crea el esquema de usuarios en memoria; MySQL no se toca
         $migracion = require database_path('migrations/0001_01_01_000000_create_users_table.php');
         $migracion->up();
     }

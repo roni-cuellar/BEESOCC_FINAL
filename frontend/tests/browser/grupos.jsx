@@ -1,4 +1,4 @@
-// Adaptador cerrado: ninguna petición de este recorrido llega a Laravel o MariaDB.
+// Adaptador cerrado: ninguna peticion de este recorrido llega a Laravel o MariaDB
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import AppRoutes from '../../src/routes/AppRoutes'
@@ -16,6 +16,9 @@ const cambiarEtapa = etapa => { d = escenarioGrupos(etapa === 'listas' ? 'clasif
 const auditar = accion => d.historial.push({ id: d.historial.length + 1, usuario_id: 1, entidad_tipo: 'fase', entidad_id: 7, accion, motivo: 'Demostración ficticia de interfaz.', fecha: '2026-11-15T20:00:00Z', anterior_json: null, posterior_json: {} })
 api.defaults.adapter = async config => {
   await new Promise(r => setTimeout(r, 100))
+  if (config.method === 'get' && config.url === '/mis-arbitrajes') {
+    return { config, headers: {}, status: 200, data: { asignaciones: revocado ? [] : [{ id: 1, campeonato: structuredClone(d.liga) }] } }
+  }
   if (revocado) fallar(403, 'Permiso revocado en la API simulada.')
   const { method, url } = config, datos = config.data ? JSON.parse(config.data) : {}
   if (method !== 'get') {

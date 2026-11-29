@@ -19,7 +19,7 @@ try {
     $arbitro = User::findOrFail($fixture['arbitro']['id']);
     Auth::shouldUse('web');
     Auth::guard('web')->setUser($admin);
-    // Escenario nuevo para no repetir la eliminación completa ni sobrescribir el ensayo anterior.
+    // Escenario nuevo para no repetir la eliminacion completa ni sobrescribir el ensayo anterior
     $ensayo = bin2hex(random_bytes(4));
     $resultado = DB::transaction(function () use ($fixture, $admin, $arbitro, $ensayo) {
         $campeonato = $admin->campeonatos()->create(['nombre' => 'Carrera nueva 4.2 '.$ensayo, 'temporada' => '2026', 'formato' => 'eliminacion_directa']);

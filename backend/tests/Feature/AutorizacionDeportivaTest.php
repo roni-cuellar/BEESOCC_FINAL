@@ -78,7 +78,7 @@ class AutorizacionDeportivaTest extends BackendTestCase
     public function test_campeonato_sin_propietario_no_admite_escrituras(): void
     {
         $escenario = $this->escenarioConEvento();
-        // administrador_id está fuera de fillable: la preparación usa una consulta explícita.
+        // administrador_id esta fuera de fillable: la preparacion usa una consulta explicita
         DB::table('campeonatos')->where('id', $escenario['campeonato']['id'])->update(['administrador_id' => null]);
         $this->comprobarDenegacion($this->escrituras($escenario), 403);
     }

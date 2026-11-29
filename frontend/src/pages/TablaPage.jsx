@@ -9,6 +9,7 @@ import TablaPosicionesDeportiva from '../components/deportivo/TablaPosicionesDep
 import useConsultaPublica from '../hooks/useConsultaPublica'
 import { Boton } from '../components/ui'
 
+// Muestra la tabla de posiciones del campeonato
 export default function TablaPage({ publica = false }) {
   const { ligaId } = useParams()
   const consultar = useCallback(

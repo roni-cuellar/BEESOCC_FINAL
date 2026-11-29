@@ -14,8 +14,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Atiende las solicitudes sobre los eventos deportivos
 class EventoEstadisticoController extends Controller
 {
+    // Lista los registros de eventos deportivos
     public function index(Partido $partido): JsonResponse
     {
         Gate::authorize('view', $partido);
@@ -27,12 +29,13 @@ class EventoEstadisticoController extends Controller
         return response()->json($eventos);
     }
 
+    // Guarda un registro de eventos deportivos
     public function store(Request $request, Partido $partido): JsonResponse
     {
         Gate::authorize('arbitrar', $partido);
 
         return DB::transaction(function () use ($request, $partido) {
-            // Comparte el bloqueo usado por el controlador de partidos.
+            // Comparte el bloqueo usado por el controlador de partidos
             $partido = app(ControlPartidoService::class)->bloquearActa($partido);
             $datos = $request->all();
             if ($partido->duracion_minutos !== null) {
@@ -57,6 +60,7 @@ class EventoEstadisticoController extends Controller
         });
     }
 
+    // Consulta el detalle de eventos deportivos
     public function show(EventoEstadistico $evento): JsonResponse
     {
         Gate::authorize('view', $evento);
@@ -67,6 +71,7 @@ class EventoEstadisticoController extends Controller
         ]));
     }
 
+    // Actualiza los datos de eventos deportivos
     public function update(Request $request, EventoEstadistico $evento): JsonResponse
     {
         Gate::authorize('update', $evento);
@@ -101,6 +106,7 @@ class EventoEstadisticoController extends Controller
         });
     }
 
+    // Elimina o retira el registro de eventos deportivos
     public function destroy(EventoEstadistico $evento): JsonResponse
     {
         Gate::authorize('delete', $evento);

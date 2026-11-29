@@ -120,7 +120,7 @@ try {
     if ($esperadas || $fks->count() !== 3 || $schema->hasTable('personal_access_tokens') || count(DB::select('SHOW TABLES')) !== 28) {
         throw new RuntimeException('Esquema inesperado');
     }
-    // Solo DDL vacío y metadatos de migraciones para otro laboratorio ficticio.
+    // Solo DDL vacio y metadatos de migraciones para otro laboratorio ficticio
     $sqlVacio = "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n";
     foreach ($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $tabla) {
         $sqlVacio .= $pdo->query('SHOW CREATE TABLE `'.$tabla.'`')->fetch(PDO::FETCH_NUM)[1].";\n";

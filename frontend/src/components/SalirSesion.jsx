@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import useAuthStore from '../stores/useAuthStore'
 
+// Permite cerrar la sesion desde la navegacion
 export default function SalirSesion({ className, onCerrar, etiqueta = 'Salir' }) {
   const navegar = useNavigate()
   const { salir, cargando, error } = useAuthStore()

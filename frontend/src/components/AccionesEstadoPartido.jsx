@@ -1,5 +1,6 @@
 import { accionesEstado } from '../utils/partidos'
 
+// Muestra las acciones que permite el estado del partido
 function textoAccion(destino, estadoActual) {
   if (destino === 'en_curso') {
     return estadoActual === 'programado' ? 'Iniciar partido' : 'Reanudar'

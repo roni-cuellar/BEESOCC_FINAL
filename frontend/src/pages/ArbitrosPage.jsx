@@ -6,27 +6,71 @@ import { Boton, Campo, Tarjeta } from '../components/ui'
 import EncabezadoPagina from '../components/layout/EncabezadoPagina'
 import EstadoVista from '../components/EstadoVista'
 import Aviso from '../components/Aviso'
-import Confirmacion from '../components/Confirmacion'
+import Modal from '../components/Modal'
 
-export function HistorialArbitros({ asignaciones }) {
+// Gestiona la asignacion de arbitros y muestra su historial
+function estaActiva(asignacion, ahora) {
+  return (
+    asignacion?.fecha_fin == null &&
+    Boolean(asignacion?.fecha_inicio) &&
+    Date.parse(asignacion.fecha_inicio) <= ahora
+  )
+}
+
+function EstadoAsignacion({ activa }) {
+  return (
+    <span
+      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${activa ? 'bg-green-100 text-marca-oscuro' : 'bg-gray-100 text-gris'}`}
+    >
+      {activa ? 'Activo' : 'Inactivo'}
+    </span>
+  )
+}
+
+function TarjetaUsuario({ nombre, children }) {
+  const iniciales = nombre
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((parte) => parte[0])
+    .join('')
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-borde bg-white p-3">
+      <span
+        aria-hidden="true"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-green-100 text-sm font-bold text-marca-oscuro uppercase"
+      >
+        {iniciales}
+      </span>
+      <strong className="min-w-0 flex-1 break-words text-marca-oscuro">{nombre}</strong>
+      {children}
+    </div>
+  )
+}
+
+export function ArbitroActivo({ asignacion, ahora }) {
+  return estaActiva(asignacion, ahora) ? (
+    <TarjetaUsuario nombre={asignacion.usuario.name}>
+      <EstadoAsignacion activa />
+    </TarjetaUsuario>
+  ) : (
+    <p className="text-sm text-gris">Sin árbitro asignado</p>
+  )
+}
+
+export function HistorialArbitros({ asignaciones, ahora }) {
   return (
     <Tarjeta>
       <h2 className="mb-4 font-titulo text-xl font-bold">Historial de asignaciones</h2>
       {!asignaciones.length && <p className="text-sm text-gris">Todavía no hay asignaciones.</p>}
-      <ul className="grid gap-4">
+      <ul className="divide-y divide-borde">
         {asignaciones.map((a) => (
-          <li key={a.id} className="min-w-0 border-b border-borde pb-4 text-sm break-words">
-            <p className="font-semibold">
-              {a.usuario.name} · {a.fecha_fin ? 'Revocada' : 'Vigente'}
-            </p>
-            <p>Inicio: {new Date(a.fecha_inicio).toLocaleString('es-CO')}</p>
-            {a.fecha_fin && (
-              <>
-                <p>Fin: {new Date(a.fecha_fin).toLocaleString('es-CO')}</p>
-                <p>Motivo: {a.motivo_revocacion}</p>
-              </>
-            )}
-            <p>Autorizó: {a.autorizador.name}</p>
+          <li key={a.id} className="flex items-start justify-between gap-3 py-3 text-sm">
+            <div className="min-w-0 break-words">
+              <p className="font-semibold text-marca-oscuro">{a.usuario.name}</p>
+              <p className="text-gris">Autorizó: {a.autorizador.name}</p>
+            </div>
+            <EstadoAsignacion activa={estaActiva(a, ahora)} />
           </li>
         ))}
       </ul>
@@ -40,7 +84,7 @@ export default function ArbitrosPage() {
 }
 
 function GestionArbitros({ ligaId }) {
-  const [datos, setDatos] = useState({ vigente: null, historial: [] })
+  const [datos, setDatos] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [errorCarga, setErrorCarga] = useState('')
   const [error, setError] = useState('')
@@ -51,13 +95,14 @@ function GestionArbitros({ ligaId }) {
   const [buscando, setBuscando] = useState(false)
   const [motivo, setMotivo] = useState('')
   const [accion, setAccion] = useState(null)
+  const [errorAccion, setErrorAccion] = useState('')
   const [guardando, setGuardando] = useState(false)
   useEffect(() => {
     let vigente = true
 
     Promise.all([arbitroService.vigente(ligaId), arbitroService.historial(ligaId)])
       .then(([actual, historial]) => {
-        if (vigente) setDatos({ vigente: actual, historial })
+        if (vigente) setDatos({ vigente: actual, historial, ahora: Date.now() })
       })
       .catch((e) => {
         if (vigente) setErrorCarga(mensajeError(e))
@@ -88,7 +133,7 @@ function GestionArbitros({ ligaId }) {
     try {
       const encontrado = await arbitroService.buscarUsuario(ligaId, email.trim())
       setUsuario(encontrado)
-      if (!encontrado) setError('No se encontró otro usuario con ese correo exacto.')
+      if (!encontrado) setError('No se encontró una cuenta con ese correo.')
     } catch (e) {
       setError(mensajeError(e))
     } finally {
@@ -113,24 +158,38 @@ function GestionArbitros({ ligaId }) {
       setGuardando(false)
     }
   }
+  function abrirAccion(tipo) {
+    setMotivo('')
+    setErrorAccion('')
+    setAccion(tipo)
+  }
   const bloqueado = guardando || buscando
+  const yaAsignado = usuario != null && usuario.id === datos?.vigente?.usuario_id
+  const tituloAccion = accion === 'revocar' ? 'Revocar autorización' : 'Reemplazar árbitro'
   return (
     <>
-      <EncabezadoPagina
-        ilustracion="arbitraje"
-        titulo="Árbitros"
-        descripcion="Administra la autorización arbitral de este campeonato."
-      />
+      <EncabezadoPagina ilustracion="arbitraje" titulo="Árbitros" />
       <Aviso exito={mensaje} error={error} />
       <EstadoVista cargando={cargando} error={errorCarga} reintentar={actualizar} />
       {!cargando && !errorCarga && (
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid items-start gap-5 lg:grid-cols-2">
           <Tarjeta>
             <h2 className="mb-4 font-titulo text-xl font-bold">Árbitro activo</h2>
-            <p className="mb-6 text-sm">
-              {datos.vigente ? datos.vigente.usuario.name : 'Sin árbitro asignado'}
-            </p>
-            <form onSubmit={buscar} className="grid gap-4">
+            <ArbitroActivo asignacion={datos.vigente} ahora={datos.ahora} />
+            {datos.vigente && (
+              <Boton
+                className="mt-3"
+                variante="peligro"
+                disabled={bloqueado}
+                onClick={() => abrirAccion('revocar')}
+              >
+                Revocar autorización
+              </Boton>
+            )}
+            <form
+              onSubmit={buscar}
+              className="mt-5 grid gap-3 border-t border-borde pt-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+            >
               <Campo
                 etiqueta="Correo exacto del usuario registrado"
                 type="email"
@@ -141,69 +200,75 @@ function GestionArbitros({ ligaId }) {
                 onChange={(e) => {
                   setEmail(e.target.value)
                   setUsuario(null)
+                  setError('')
                 }}
-                ayuda="Solicita el correo directamente a la persona. No se muestra un catálogo de cuentas."
               />
               <Boton type="submit" variante="secundario" disabled={bloqueado}>
                 {buscando ? 'Buscando…' : 'Buscar usuario'}
               </Boton>
             </form>
             {usuario && (
-              <p className="my-4 text-sm break-words" role="status">
-                Usuario seleccionado: <strong>{usuario.name}</strong> · ID {usuario.id}
-              </p>
-            )}
-            {datos.vigente && (
-              <div className="my-4">
-                <Campo
-                  as="textarea"
-                  etiqueta="Motivo del reemplazo o revocación"
-                  maxLength={1000}
-                  value={motivo}
-                  disabled={bloqueado}
-                  onChange={(e) => setMotivo(e.target.value)}
-                />
+              <div className="mt-3" role="status">
+                <TarjetaUsuario nombre={usuario.name}>
+                  <span className="text-sm text-gris">
+                    {yaAsignado ? 'Ya está asignado' : 'Cuenta encontrada y seleccionada'}
+                  </span>
+                </TarjetaUsuario>
               </div>
             )}
-            <div className="mt-5 flex flex-wrap gap-3">
+            {usuario && !yaAsignado && (
               <Boton
-                disabled={
-                  bloqueado ||
-                  !usuario ||
-                  (datos.vigente && (!motivo.trim() || usuario.id === datos.vigente.usuario_id))
-                }
+                className="mt-3"
+                disabled={bloqueado}
                 onClick={() => {
-                  if (datos.vigente) setAccion('reemplazar')
+                  if (datos.vigente) abrirAccion('reemplazar')
                   else guardar('asignar').catch((e) => setError(mensajeError(e)))
                 }}
               >
                 {datos.vigente ? 'Reemplazar árbitro' : 'Asignar árbitro'}
               </Boton>
-              {datos.vigente && (
-                <Boton
-                  variante="peligro"
-                  disabled={bloqueado || !motivo.trim()}
-                  onClick={() => setAccion('revocar')}
-                >
-                  Revocar autorización
-                </Boton>
-              )}
-            </div>
+            )}
           </Tarjeta>
-          <HistorialArbitros asignaciones={datos.historial} />
+          <HistorialArbitros asignaciones={datos.historial} ahora={datos.ahora} />
         </div>
       )}
       {accion && (
-        <Confirmacion
-          titulo={accion === 'revocar' ? 'Revocar autorización' : 'Reemplazar árbitro'}
-          texto={
-            accion === 'revocar'
-              ? 'El árbitro perderá su autorización. Su historial se conservará.'
-              : `Se revocará al árbitro actual y se asignará a ${usuario.name}. El historial se conservará.`
-          }
-          onCerrar={() => setAccion(null)}
-          onConfirmar={() => guardar(accion)}
-        />
+        <Modal titulo={tituloAccion} bloqueado={guardando} onCerrar={() => setAccion(null)}>
+          <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!motivo.trim()) return
+              setErrorAccion('')
+              guardar(accion).catch((e) => setErrorAccion(mensajeError(e)))
+            }}
+          >
+            <p className="text-sm text-gris">
+              {accion === 'revocar'
+                ? 'El árbitro perderá su autorización. Su historial se conservará.'
+                : `Se retirará la autorización actual y se asignará a ${usuario.name}.`}
+            </p>
+            <Campo
+              as="textarea"
+              etiqueta={accion === 'revocar' ? 'Motivo de revocación' : 'Motivo del reemplazo'}
+              required
+              rows={3}
+              maxLength={1000}
+              value={motivo}
+              disabled={guardando}
+              onChange={(e) => setMotivo(e.target.value)}
+            />
+            <Aviso error={errorAccion} />
+            <div className="flex flex-wrap justify-end gap-2 border-t border-borde pt-4">
+              <Boton variante="secundario" disabled={guardando} onClick={() => setAccion(null)}>
+                Cancelar
+              </Boton>
+              <Boton type="submit" disabled={guardando || !motivo.trim()}>
+                {guardando ? 'Procesando…' : 'Confirmar'}
+              </Boton>
+            </div>
+          </form>
+        </Modal>
       )}
     </>
   )

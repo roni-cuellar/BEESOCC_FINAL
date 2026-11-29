@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Agrega los datos del acta y del reloj arbitral
     public function up(): void
     {
         Schema::table('partidos', function (Blueprint $table) {

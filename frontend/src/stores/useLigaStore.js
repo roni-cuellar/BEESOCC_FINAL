@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import ligaService from '../services/ligaService.js'
 import { mensajeError } from '../services/api.js'
+// Conserva los datos de las ligas en el cliente
 let solicitud = 0
 
 const useLigaStore = create((set, get) => ({
@@ -38,7 +39,7 @@ const useLigaStore = create((set, get) => ({
   },
   cargarLiga: async (id, { conservar = false } = {}) => {
     const actual = ++solicitud
-    // Una validación 409 conserva el panel y su mensaje mientras refresca el estado.
+    // Una validacion 409 conserva el panel y su mensaje mientras refresca el estado
     set({
       ...(conservar ? {} : { liga: null }),
       solicitada: String(id),

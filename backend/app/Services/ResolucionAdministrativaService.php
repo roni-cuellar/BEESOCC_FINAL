@@ -12,6 +12,7 @@ use App\Models\Partido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Aplica decisiones administrativas a los partidos
 class ResolucionAdministrativaService
 {
     public function resolver(Partido $original, array $datos): Partido
@@ -80,7 +81,7 @@ class ResolucionAdministrativaService
             $anteriores = [];
             foreach (Fase::where('campeonato_id', $c->id)->where('tipo', 'grupos')->get() as $fase) {
                 $vista = app(ClasificacionGruposService::class)->preparar($fase);
-                // No sustituir un clasificado oficial sin una regla de vacantes aprobada.
+                // No sustituir un clasificado oficial sin una regla de vacantes aprobada
                 $cuadroConfirmado = Fase::where('fase_origen_id', $fase->id)->exists();
                 abort_if(! $cuadroConfirmado && $vista['clasificacion_vigente'] && collect($vista['candidatos'])->contains('campeonato_equipo_id', $e->id), 409, 'El equipo ya tiene un cupo oficial: la vacante requiere procedimiento extraordinario aprobado.');
                 if (! $cuadroConfirmado) {

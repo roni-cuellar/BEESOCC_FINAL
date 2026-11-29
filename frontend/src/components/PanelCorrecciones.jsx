@@ -8,6 +8,7 @@ import Confirmacion from './Confirmacion'
 import OperacionesCorreccion from './OperacionesCorreccion'
 import HistorialAuditoria from './HistorialAuditoria'
 
+// Muestra el estado y las acciones de correccion
 export function ExpedienteCorreccion({
   correccion,
   partido,
@@ -142,7 +143,7 @@ export default function PanelCorrecciones({
     return () => {
       vigente = false
     }
-    // La página desmonta este panel al actualizar el acta; evita conservar expedientes obsoletos.
+    // La pagina desmonta este panel al actualizar el acta; evita conservar expedientes obsoletos
   }, [partido.id, revision, onAccesoDenegado])
   function solicitar(e) {
     e.preventDefault()

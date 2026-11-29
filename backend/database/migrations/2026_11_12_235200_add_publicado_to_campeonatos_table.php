@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Agrega el estado de publicacion del campeonato
     public function up(): void
     {
         Schema::table('campeonatos', function (Blueprint $table) {

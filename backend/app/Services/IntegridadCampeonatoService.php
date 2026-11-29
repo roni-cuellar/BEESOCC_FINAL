@@ -5,9 +5,10 @@ namespace App\Services;
 use App\Models\AuditoriaCambio;
 use App\Models\Campeonato;
 
+// Coordina los bloqueos al cambiar datos del campeonato
 class IntegridadCampeonatoService
 {
-    // Invocar dentro de una transacción: campeonato primero, después sus registros.
+    // Invocar dentro de una transaccion: campeonato primero, despues sus registros
     public function bloquear(int $id, bool $planificacion = false): Campeonato
     {
         $campeonato = Campeonato::whereKey($id)->lockForUpdate()->firstOrFail();

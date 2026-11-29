@@ -1,3 +1,4 @@
+// Reune las exportaciones de los elementos compartidos
 export { default as Boton } from './Boton.jsx'
 export { default as Campo } from './Campo.jsx'
 export { default as Tarjeta } from './Tarjeta.jsx'

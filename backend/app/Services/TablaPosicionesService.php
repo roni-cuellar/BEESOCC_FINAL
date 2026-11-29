@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Campeonato;
 use Illuminate\Http\JsonResponse;
 
+// Calcula la tabla de posiciones del campeonato
 class TablaPosicionesService
 {
     public function index(Campeonato $campeonato): JsonResponse
@@ -21,7 +22,7 @@ class TablaPosicionesService
             return response()->json(['message' => 'El orden de desempate debe ser puntos,diferencia_goles,goles_favor o puntos,goles_favor,diferencia_goles.'], 422);
         }
 
-        // No se filtra por estado: los equipos retirados conservan su participación.
+        // No se filtra por estado: los equipos retirados conservan su participacion
         $inscripciones = $campeonato->inscripcionesEquipos()->with('equipo')->get();
         $tabla = [];
 
@@ -68,7 +69,7 @@ class TablaPosicionesService
                 return response()->json(['message' => 'El partido '.$partido->id.' tiene el mismo equipo como local y visitante.'], 409);
             }
 
-            // Igual que en el marcador: el autogol pertenece al equipo beneficiado.
+            // Igual que en el marcador: el autogol pertenece al equipo beneficiado
             $golesLocal = app(MarcadorService::class)->goles($local);
             $golesVisitante = app(MarcadorService::class)->goles($visitante);
 

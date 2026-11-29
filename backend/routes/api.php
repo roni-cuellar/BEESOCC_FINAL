@@ -22,7 +22,7 @@ use App\Http\Controllers\Api\TablaPosicionesController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
-// Estos endpoints siempre necesitan sesión y CSRF, incluso sin Origin.
+// Estos endpoints siempre necesitan sesion y CSRF, incluso sin Origin
 Route::middleware('web')->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
     Route::post('/registro', [AuthController::class, 'registro'])->middleware('throttle:6,1');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');

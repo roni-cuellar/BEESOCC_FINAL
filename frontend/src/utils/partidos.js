@@ -1,3 +1,4 @@
+// Adapta los datos de los partidos para los formularios y vistas
 export const estadosPartido = ['programado', 'en_curso', 'suspendido', 'finalizado', 'cancelado']
 export const transicionesPartido = {
   programado: ['en_curso', 'cancelado'],
@@ -29,7 +30,7 @@ export function fechaLocalCampo(fecha) {
   )
 }
 export function fechaParaGuardar(valor, original) {
-  // El campo muestra minutos; conserva los segundos si no se editó la fecha.
+  // El campo muestra minutos; conserva los segundos si no se edito la fecha
   if (original && valor === fechaLocalCampo(original)) return original
   return valor ? new Date(valor).toISOString() : null
 }

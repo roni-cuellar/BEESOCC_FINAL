@@ -6,12 +6,13 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+// Carga los datos iniciales definidos por el proyecto
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Carga los datos iniciales de la aplicacion
      */
     public function run(): void
     {

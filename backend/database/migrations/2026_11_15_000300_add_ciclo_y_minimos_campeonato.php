@@ -7,9 +7,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Agrega datos para el ciclo y los minimos del campeonato
     public function up(): void
     {
-        // Detener antes del DDL si el legado contiene dorsales activos repetidos.
+        // Detener antes del DDL si el legado contiene dorsales activos repetidos
         if (DB::table('plantillas')->whereNull('fecha_salida')->groupBy('campeonato_equipo_id', 'dorsal')->havingRaw('COUNT(*) > 1')->exists()) {
             throw new RuntimeException('Hay dorsales activos duplicados: revisar sin alterar históricos.');
         }
@@ -22,7 +23,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('minimo_jugadores')->nullable();
         });
         Schema::table('plantillas', function (Blueprint $table) {
-            // NULL libera el dorsal histórico; no modifica dorsal ni vigencias anteriores.
+            // NULL libera el dorsal historico; no modifica dorsal ni vigencias anteriores
             $table->unsignedTinyInteger('dorsal_vigente')->nullable()->virtualAs('CASE WHEN fecha_salida IS NULL THEN dorsal ELSE NULL END');
             $table->unique(['campeonato_equipo_id', 'dorsal_vigente'], 'plantillas_dorsal_vigente_unique');
         });

@@ -6,6 +6,7 @@ use App\Models\EquipoPartido;
 use App\Models\Llave;
 use App\Models\Partido;
 
+// Calcula el marcador a partir de los eventos del partido
 class MarcadorService
 {
     public function globalOficial(Llave $llave, string $modalidad, array $marcadores = []): ?array
@@ -51,7 +52,7 @@ class MarcadorService
 
     public function golesDeportivos(EquipoPartido $participante): int
     {
-        // El autogol ya pertenece al participante beneficiado.
+        // El autogol ya pertenece al participante beneficiado
         return $participante->eventos->whereIn('tipo', ['gol', 'autogol'])->count();
     }
 

@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+// Entrega datos de los campeonatos publicados
 class PublicoCampeonatoController extends Controller
 {
     private function campeonato(int $id): Campeonato
@@ -86,16 +87,18 @@ class PublicoCampeonatoController extends Controller
 
     private function respuesta(mixed $datos, int $estado = 200): JsonResponse
     {
-        // Evita reutilizar una respuesta guardada después de ocultar el campeonato.
+        // Evita reutilizar una respuesta guardada despues de ocultar el campeonato
         return response()->json($datos, $estado)->header('Cache-Control', 'no-store');
     }
 
+    // Lista los registros de publico campeonato
     public function index(): JsonResponse
     {
         return $this->respuesta($this->publicados()
             ->latest()->get()->map(fn ($campeonato) => $this->datosCampeonato($campeonato)));
     }
 
+    // Consulta el detalle de publico campeonato
     public function show(int $campeonato): JsonResponse
     {
         return $this->respuesta($this->datosCampeonato($this->campeonato($campeonato)));

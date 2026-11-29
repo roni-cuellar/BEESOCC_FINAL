@@ -87,6 +87,49 @@ const grupo = {
   clasificacion: { clasificacion_vigente: false, candidatos: [] },
 }
 
+it.each([
+  ['programado', '–'],
+  ['en_curso', '0 – 0'],
+  ['finalizado', '0 – 0'],
+  ['cancelado', '–'],
+])('la tarjeta pública distingue el marcador para %s', (estado, resultado) => {
+  const html = render(
+    <PartidoCard
+      publica
+      partido={{
+        ...partido,
+        estado,
+        tipo_resultado: estado === 'finalizado' ? 'deportivo' : null,
+        participantes: [
+          { rol: 'visitante', equipo: { nombre: 'Leones' }, goles: 0 },
+          { rol: 'local', equipo: { nombre: 'Águilas', escudo: '/storage/aguilas.png' }, goles: 0 },
+        ],
+        lugar: 'Cancha de prueba',
+      }}
+    />,
+  )
+  const [tarjeta, detalles] = html.split('<details')
+  expect(tarjeta).toContain('Jornada 1')
+  expect(tarjeta).toContain(estado.replaceAll('_', ' '))
+  expect(tarjeta).toContain('/storage/aguilas.png')
+  expect(tarjeta).toMatch(new RegExp(`Águilas.*>${resultado}<.*placeholder-entidad.*Leones`))
+  expect(tarjeta).not.toMatch(/Cancha de prueba|Resultado oficial|Resultado provisional/)
+  expect(detalles).toContain('Ver detalles')
+  expect(detalles).toContain('Cancha de prueba')
+  expect(detalles).not.toContain('href=')
+})
+
+it('el administrador abre el partido y los equipos sin confirmar tienen nombres provisionales', () => {
+  const html = render(
+    <PartidoCard ligaId={4} partido={{ id: 2, jornada: 3, estado: 'programado' }} />,
+  )
+  expect(html).toContain('Jornada 3')
+  expect(html).toContain('Local por confirmar')
+  expect(html).toContain('Visitante por confirmar')
+  expect(html).toContain('href="/ligas/4/partidos/2"')
+  expect(html).toContain('>Ver partido<')
+})
+
 it('reutiliza el cuadro público sin controles ni enlaces administrativos', () => {
   const html = render(<CuadrosPublicos fases={[fase]} />)
   for (const texto of [
@@ -94,8 +137,10 @@ it('reutiliza el cuadro público sin controles ni enlaces administrativos', () =
     'Equipo 1',
     'Ganador de la final',
     '3 – 0',
-    'Resultado administrativo',
-    'marcador deportivo: 1',
+    'Ver detalles',
+    'Resultado oficial',
+    'Administrativo',
+    'Marcador deportivo conservado: 1',
   ])
     expect(html).toContain(texto)
   for (const texto of [
@@ -159,6 +204,36 @@ it('solo marca clasificados cuando Laravel confirma clasificación vigente', () 
   expect(html).toContain('Provisional')
   expect(html).toContain('Clasificación oficial confirmada')
   expect(html).toContain('Clasificado oficial')
+  expect(html).toContain('Grupo A · puesto 1')
+  expect(html).toContain('grupos-lista-clasificados')
+})
+
+it('mantiene todas las estadísticas en la tabla adaptable y distingue las candidaturas', () => {
+  const datos = {
+    ...grupo,
+    equipos: [
+      {
+        ...equipos[0],
+        inscripcion: { equipo: { nombre: 'Equipo de nombre largo', escudo: '/storage/grupo.png' } },
+      },
+    ],
+    clasificacion: {
+      clasificacion_vigente: false,
+      lista_para_clasificar: true,
+      candidatos: [{ campeonato_equipo_id: 1, origen_grupo_id: 1, origen_puesto: 2 }],
+    },
+  }
+  const html = render(<GruposPublicos fases={[datos]} partidos={[]} vista="oficial" />)
+  expect(html).toContain('tabla-deportiva-adaptable')
+  for (const columna of ['PJ', 'PG', 'PE', 'PP', 'GF', 'GC', 'DG', 'PTS']) {
+    expect(html).toContain(`class="deportivo-etiqueta-movil" aria-hidden="true">${columna}</span>`)
+  }
+  expect(html).toContain('/storage/grupo.png')
+  expect(html).toContain('Grupo A · puesto 2')
+  expect(html).toContain('Candidato sin confirmar')
+  expect(html).not.toMatch(
+    /partidos regulares oficiales|Clasificado oficial|Confirmar clasificación oficial/,
+  )
 })
 
 it('ofrece estados vacíos de grupos y eliminación', () => {

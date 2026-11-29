@@ -6,6 +6,7 @@ import Confirmacion from './Confirmacion'
 import Aviso from './Aviso'
 import { mensajeError } from '../services/api'
 
+// Recoge la decision administrativa sobre el partido
 export default function ResolucionAdministrativa({ partido, habilitado, bloqueado, onOperacion }) {
   const usuarioId = useAuthStore((e) => e.usuario?.id)
   const [beneficiado, setBeneficiado] = useState('')

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { Outlet } from 'react-router-dom'
 import publicoService from '../services/publicoService'
 import { mensajeError } from '../services/api'
 import LigaCard from '../components/LigaCard'
@@ -6,37 +7,43 @@ import EstadoVista from '../components/EstadoVista'
 import EncabezadoPagina from '../components/layout/EncabezadoPagina'
 import BuscarLigaPorCodigo from '../components/BuscarLigaPorCodigo'
 import { Boton } from '../components/ui'
+import { seleccionarCampeonatos } from '../utils/espectador'
+
+// Presenta una muestra de ligas publicadas y permite buscar por codigo
+const CatalogoContext = createContext(null)
+
+export function CatalogoEspectador() {
+  const catalogo = useState(null)
+  return (
+    <CatalogoContext.Provider value={catalogo}>
+      <Outlet />
+    </CatalogoContext.Provider>
+  )
+}
 
 export default function CampeonatosPublicosPage() {
-  const [ligas, setLigas] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState('')
-  const [revision, setRevision] = useState(0)
+  const [catalogo, setCatalogo] = useContext(CatalogoContext)
+  const cargando = catalogo === null
+  const ligas = catalogo?.ligas ?? []
+  const error = catalogo?.error
+  const actualizar = () => setCatalogo(null)
+
   useEffect(() => {
-    const actualizar = () => setRevision((r) => r + 1)
-    window.addEventListener('focus', actualizar)
-    return () => window.removeEventListener('focus', actualizar)
-  }, [])
-  useEffect(() => {
+    if (!cargando) return
     let vigente = true
     async function consultar() {
-      setCargando(true)
-      setError('')
-      setLigas([])
       try {
         const datos = await publicoService.listar()
-        if (vigente) setLigas(datos)
+        if (vigente) setCatalogo({ ligas: seleccionarCampeonatos(datos) })
       } catch (e) {
-        if (vigente) setError(mensajeError(e))
-      } finally {
-        if (vigente) setCargando(false)
+        if (vigente) setCatalogo({ error: mensajeError(e) })
       }
     }
     consultar()
     return () => {
       vigente = false
     }
-  }, [revision])
+  }, [cargando, setCatalogo])
   return (
     <section className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 lg:px-10 lg:py-12">
       <EncabezadoPagina
@@ -44,11 +51,7 @@ export default function CampeonatosPublicosPage() {
         titulo="Campeonatos publicados"
         descripcion="Sigue la competición sin crear una cuenta."
         acciones={
-          <Boton
-            variante="secundario"
-            disabled={cargando}
-            onClick={() => setRevision((r) => r + 1)}
-          >
+          <Boton variante="secundario" disabled={cargando} onClick={actualizar}>
             Actualizar
           </Boton>
         }
@@ -60,7 +63,7 @@ export default function CampeonatosPublicosPage() {
         vacio={!ligas.length}
         titulo="Aún no hay campeonatos publicados"
         texto="Cuando un organizador publique su campeonato, podrás consultarlo aquí."
-        reintentar={() => setRevision((r) => r + 1)}
+        reintentar={actualizar}
       />
       {!cargando && !error && (
         <div className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3">

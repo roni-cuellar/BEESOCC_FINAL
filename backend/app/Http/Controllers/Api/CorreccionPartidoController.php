@@ -11,8 +11,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
+// Atiende las solicitudes sobre correccion partido
 class CorreccionPartidoController extends Controller
 {
+    // Lista los registros de correccion partido
     public function index(Partido $partido): JsonResponse
     {
         Gate::authorize('view', $partido);
@@ -28,6 +30,7 @@ class CorreccionPartidoController extends Controller
             ->where('entidad_tipo', 'partido')->where('entidad_id', $partido->id)->orderBy('id')->get());
     }
 
+    // Guarda un registro de correccion partido
     public function store(Request $request, Partido $partido, CorreccionPartidoService $servicio): JsonResponse
     {
         Gate::authorize($request->input('alcance') === 'resultado' ? 'update' : 'arbitrar', $partido);

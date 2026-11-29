@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+// Aplica los criterios de orden y desempate del grupo
 class OrdenGruposService
 {
     public function acumular(array &$tabla, int $local, int $visitante, int $gl, int $gv): void
@@ -27,6 +28,7 @@ class OrdenGruposService
         return array_values($bloques);
     }
 
+    // Compara los resultados entre los equipos que siguen empatados
     public function directos(array $filas, array $partidos): array
     {
         if (count($filas) < 2) {
@@ -44,7 +46,7 @@ class OrdenGruposService
                 $cantidad++;
             }
         }
-        // No se usa una minitabla con enfrentamientos faltantes.
+        // No se usa una minitabla con enfrentamientos faltantes
         if ($cantidad !== intdiv(count($ids) * (count($ids) - 1), 2)) {
             return [$filas];
         }
@@ -56,7 +58,7 @@ class OrdenGruposService
         $resultado = [];
         foreach ($bloques as $bloque) {
             $subgrupo = array_map(fn ($f) => $originales[$f['campeonato_equipo_id']], $bloque);
-            // Cada recursión reduce el conjunto empatado; no hay ciclos.
+            // Cada recursion reduce el conjunto empatado; no hay ciclos
             array_push($resultado, ...$this->directos($subgrupo, $partidos));
         }
 

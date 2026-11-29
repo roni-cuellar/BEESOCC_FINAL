@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Entrega los equipos, partidos y actas del arbitro vigente
 class ArbitrajeController extends Controller
 {
     public function partidos(Request $request, Campeonato $campeonato): JsonResponse
@@ -28,16 +29,16 @@ class ArbitrajeController extends Controller
         abort_unless($request->user()->esArbitroDe($campeonato), 403);
 
         $equipos = $campeonato->inscripcionesEquipos()
-            ->select('id', 'equipo_id')
+            ->select('id', 'equipo_id', 'estado')
             ->with([
-                'equipo:id,nombre',
+                'equipo:id,nombre,ciudad,escudo',
                 'plantillas' => fn ($consulta) => $consulta
                     ->select('id', 'campeonato_equipo_id', 'jugador_id', 'dorsal', 'posicion')
                     ->whereDate('fecha_ingreso', '<=', today())
                     ->where(fn ($fechas) => $fechas->whereNull('fecha_salida')
                         ->orWhereDate('fecha_salida', '>=', today()))
                     ->orderBy('dorsal')->orderBy('id'),
-                'plantillas.jugador:id,nombre,apellido',
+                'plantillas.jugador:id,nombre,apellido,foto',
             ])->get()->sortBy('equipo.nombre')->values();
 
         return response()->json($equipos)->header('Cache-Control', 'no-store');

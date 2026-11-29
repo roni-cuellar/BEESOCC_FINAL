@@ -7,6 +7,7 @@ use App\Models\Plantilla;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
+// Comprueba los permisos sobre las plantillas
 class PlantillaPolicy
 {
     public function update(User $user, Plantilla $plantilla): bool

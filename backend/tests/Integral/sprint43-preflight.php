@@ -1,6 +1,6 @@
 <?php
 
-// Conexión principal de solo lectura. No contiene llamadas a migrate ni DDL.
+// Conexion principal de solo lectura. No contiene llamadas a migrate ni DDL
 require __DIR__.'/sprint33-preflight.php';
 $rutaEliminacion = database_path('migrations/2026_11_15_000100_create_estructura_eliminacion.php');
 $validada = json_decode(file_get_contents(__DIR__.'/sprint42-migracion.json'), true, flags: JSON_THROW_ON_ERROR);

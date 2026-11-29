@@ -31,7 +31,7 @@ try {
     if (instantanea($pdo) !== $manifiesto['antes']) {
         throw new RuntimeException('La restauración no coincide.');
     }
-    // Se ejecuta únicamente la migración autorizada para validar la copia nueva.
+    // Se ejecuta unicamente la migracion autorizada para validar la copia nueva
     $ruta = 'database/migrations/2026_11_14_235900_add_oficializacion_and_auditoria.php';
     $codigo = Artisan::call('migrate', ['--database' => 'mysql', '--path' => $ruta, '--force' => true]);
     if ($codigo !== 0) {

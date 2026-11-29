@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Crea la estructura de eventos estadisticos
     public function up(): void
     {
         Schema::create('eventos_estadisticos', function (Blueprint $table) {
@@ -14,13 +15,13 @@ return new class extends Migration
             $table->foreignId('plantilla_id')->constrained('plantillas')->restrictOnDelete();
             $table->string('tipo', 30);
             $table->unsignedSmallInteger('minuto');
-            // Permite vincular una asistencia con su gol sin eliminarla si se borra el gol.
+            // Permite vincular una asistencia con su gol sin eliminarla si se borra el gol
             $table->foreignId('gol_relacionado_id')->nullable()->constrained('eventos_estadisticos')->nullOnDelete();
             $table->timestamps();
         });
     }
 
-    // Define cómo revertir esta migración.
+    // Define como revertir esta migracion
     public function down(): void
     {
         Schema::dropIfExists('eventos_estadisticos');

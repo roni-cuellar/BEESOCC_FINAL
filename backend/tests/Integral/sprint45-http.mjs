@@ -1,4 +1,4 @@
-// HTTP real con cookies/CSRF, exclusivamente al servidor del laboratorio 8013.
+// HTTP real con cookies/CSRF, exclusivamente al servidor del laboratorio 8013
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 const claveLaboratorio = process.env.BEESOCC_LAB_PASSWORD
@@ -70,7 +70,7 @@ if (modo === 'semifinal') {
   const pendiente = c.rondas[0].llaves.find(l => l.estado === 'pendiente')
   comprobar('Árbitro no avanza', await arbitro('POST', `/api/llaves/${pendiente.id}/avanzar`), 403)
   comprobar('CSRF requerido', await admin('POST', `/api/llaves/${pendiente.id}/avanzar`, {}, true), 419)
-  // El primer partido debe haberse oficializado desde React, no se sustituye esa prueba.
+  // El primer partido debe haberse oficializado desde React, no se sustituye esa prueba
   assert.equal(pendiente.partidos[0].estado, 'finalizado'); assert.ok(pendiente.partidos[0].oficializado_at)
   for (const l of c.rondas[0].llaves.filter(l => l.estado === 'pendiente')) {
     if (l.partidos[0].estado === 'programado') await oficializar(t, l.partidos[0])
@@ -118,7 +118,7 @@ if (modo === 'semifinal') {
   const correccion = comprobar('Solicitud arbitral de corrección', await arbitro('POST', `/api/partidos/${a.partidos[0].id}/correcciones`, { motivo: 'Eliminar dos goles duplicados ficticios y revisar clasificado.', alcance: 'eventos' }), 201).correccion
   comprobar('Aprobación administrativa real', await admin('PATCH', `/api/correcciones/${correccion.id}/autorizar`, { estado: 'aprobada' }))
   comprobar('Ajeno no consume autorización', await ajeno('POST', `/api/correcciones/${correccion.id}/aplicar`, { operaciones }), 403)
-  // Se conserva el lote para aplicarlo desde el expediente React del árbitro.
+  // Se conserva el lote para aplicarlo desde el expediente React del arbitro
   await writeFile(carpeta + '/sprint45-correccion.json', JSON.stringify({ fase: cc.id, partido: a.partidos[0].id, final_id: final.id, final_antes: final.participantes, correccion: correccion.id, operaciones, ganador_antes: cc.rondas[0].llaves[0].ganador_fase_equipo_id }))
   const tl = fixture.torneos.liga
   comprobar('Calendario de liga real', await admin('POST', `/api/campeonatos/${tl.id}/generar-calendario`), 201)

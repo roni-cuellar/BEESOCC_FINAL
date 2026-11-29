@@ -2,6 +2,7 @@ import api from './api.js'
 
 import { guardarCatalogo } from './imagenCatalogo.js'
 
+// Conecta el catalogo de equipos con la API
 const equipoService = {
   // Listar equipos
   listar: async () => (await api.get('/equipos')).data,

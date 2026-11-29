@@ -1,6 +1,6 @@
 import api from './api'
 
-// Las vistas de espectadores usan únicamente los contratos públicos de lectura.
+// Las vistas de espectadores usan unicamente los contratos publicos de lectura
 const opciones = { withCredentials: false, withXSRFToken: false }
 const base = '/publico/campeonatos'
 const publicoService = {

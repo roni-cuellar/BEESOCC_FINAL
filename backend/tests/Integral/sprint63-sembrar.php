@@ -15,7 +15,7 @@ try {
     fwrite(STDERR, 'Aislamiento no confirmado; detener sin escrituras.'.PHP_EOL);
     exit(1);
 }
-// Un fallo CLI debe devolver error al orquestador, sin imprimir configuración privada.
+// Un fallo CLI debe devolver error al orquestador, sin imprimir configuracion privada
 set_exception_handler(function (Throwable $error) {
     fwrite(STDERR, 'Validación 6.3 fallida: '.get_class($error).PHP_EOL);
     exit(1);
@@ -42,7 +42,7 @@ try {
         throw $error;
     }
 }
-// La misma cuenta tampoco puede autenticarse contra el servidor principal.
+// La misma cuenta tampoco puede autenticarse contra el servidor principal
 try {
     $conexion = config('database.connections.mysql');
     new PDO('mysql:host=127.0.0.1;port=3306;dbname=beesocc_v2;charset=utf8mb4', $conexion['username'], $conexion['password']);
@@ -64,7 +64,7 @@ if (DB::getSchemaBuilder()->hasTable('personal_access_tokens')) {
 }
 $fixture = DB::transaction(function () {
     $usuarios = [];
-    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal.
+    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal
     $clave = hash_hmac('sha256', 'sprint63-login', config('app.key'));
     foreach (['admin' => 'Organizador ficticio 6.3', 'arbitro' => 'Árbitro ficticio 6.3', 'ajeno' => 'Ajeno ficticio 6.3'] as $rol => $nombre) {
         $usuarios[$rol] = User::create(['name' => $nombre, 'email' => $rol.'@sprint63.example.test', 'password' => $clave]);
@@ -78,7 +78,7 @@ $fixture = DB::transaction(function () {
 
     return ['usuarios' => array_map(fn ($u) => $u->only('id', 'email'), $usuarios), 'equipos' => $equipos];
 });
-// Histórico ficticio anterior a 000300, sin reescribir sus datos originales.
+// Historico ficticio anterior a 000300, sin reescribir sus datos originales
 $historico = DB::transaction(function () use ($fixture) {
     $c = Campeonato::create(['administrador_id' => $fixture['usuarios']['admin']['id'], 'nombre' => 'Histórico ficticio 2020', 'temporada' => '2020', 'formato' => 'todos_contra_todos', 'estado' => 'planificacion']);
     $e = $c->inscripcionesEquipos()->create(['equipo_id' => $fixture['equipos'][0]['equipo_id'], 'estado' => 'activo']);
@@ -98,7 +98,7 @@ foreach ($antes as $campo => $valor) {
 if ($despues['dorsal_vigente'] !== null) {
     throw new RuntimeException('Dorsal vigente inesperado en inscripción cerrada.');
 }
-// Ensayo de 000400 sobre registros ficticios anteriores a sus columnas.
+// Ensayo de 000400 sobre registros ficticios anteriores a sus columnas
 DB::table('partidos')->insert(['campeonato_id' => DB::table('campeonatos')->value('id'), 'jornada' => 1, 'estado' => 'finalizado']);
 $originales = instantanea(DB::connection()->getPdo());
 if (Artisan::call('migrate', ['--database' => 'mysql', '--path' => 'database/migrations/2026_11_16_000400_add_resoluciones_administrativas.php', '--force' => true]) !== 0) {

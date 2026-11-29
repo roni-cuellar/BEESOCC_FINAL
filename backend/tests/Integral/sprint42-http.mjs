@@ -1,4 +1,4 @@
-// Peticiones reales a Laravel/Sanctum sobre la copia aislada, sin adaptadores simulados.
+// Peticiones reales a Laravel/Sanctum sobre la copia aislada, sin adaptadores simulados
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 const claveLaboratorio = process.env.BEESOCC_LAB_PASSWORD
@@ -110,7 +110,7 @@ assert.equal(partidosLiga.length,3); assert.ok(partidosLiga.every(p=>p.fase_id==
 comprobar('Tabla de liga operativa',await admin('GET',`/api/campeonatos/${liga.campeonato.id}/tabla-posiciones`))
 comprobar('No generar grupos',await admin('POST',`/api/campeonatos/${liga.campeonato.id}/fases`,{nombre:'Intento grupos',tipo:'grupos'}),422)
 
-// Escenario separado: el avance y la corrección competirán en procesos PHP independientes.
+// Escenario separado: el avance y la correccion competiran en procesos PHP independientes
 const carrera=await torneo('Carrera ficticia 4.2',4,[uno,uno])
 let cuadroCarrera=await cuadro(carrera)
 const [a,b]=cuadroCarrera.rondas[0].llaves

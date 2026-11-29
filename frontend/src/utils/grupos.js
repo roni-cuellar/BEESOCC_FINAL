@@ -1,3 +1,4 @@
+// Comparte los estilos de la fase de grupos
 export const nombreInscripcion = (fase, inscripciones, id) =>
   inscripciones.find((i) => String(i.id) === String(id))?.equipo?.nombre ||
   fase?.equipos?.find((e) => String(e.campeonato_equipo_id) === String(id))?.inscripcion?.equipo
@@ -14,7 +15,7 @@ export function nombreOrigen(origen, fase, clasificacion, inscripciones) {
   return `${grupo?.codigo || 'Grupo'} · puesto ${candidato.origen_puesto} · ${nombreInscripcion(fase, inscripciones, candidato.campeonato_equipo_id)}`
 }
 
-// Solo valida la forma del formulario; Laravel valida la distribución deportiva.
+// Solo valida la forma del formulario; Laravel valida la distribucion deportiva
 export function datosDistribucion(metodo, cantidad, cupo, asignaciones, activos) {
   const cantidad_grupos = Number(cantidad),
     clasificados_por_grupo = Number(cupo)

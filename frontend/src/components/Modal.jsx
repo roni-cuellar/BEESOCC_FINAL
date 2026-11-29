@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Icono from './Icono'
+// Presenta contenido en un dialogo
 function Modal({ titulo, onCerrar, bloqueado = false, children }) {
   const referencia = useRef(null)
   useEffect(() => {

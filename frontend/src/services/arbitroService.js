@@ -1,4 +1,5 @@
 import api from './api.js'
+// Consulta las asignaciones y las acciones de arbitraje
 const ruta = (id) => '/campeonatos/' + id + '/arbitro'
 const arbitroService = {
   vigente: async (id) => (await api.get(ruta(id))).data.asignacion,

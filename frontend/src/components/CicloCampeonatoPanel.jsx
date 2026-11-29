@@ -7,6 +7,7 @@ import HistorialAuditoria from './HistorialAuditoria'
 import { mensajeError } from '../services/api'
 import { modalidadesCampeonato, seleccionModalidad } from '../utils/modalidadCampeonato'
 
+// Muestra las acciones del ciclo del campeonato
 export function SelectorModalidad({ seleccion, valor, onSeleccionar, onCambiar }) {
   return (
     <div className="min-w-0">

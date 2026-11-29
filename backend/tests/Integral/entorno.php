@@ -29,7 +29,7 @@ function iniciarEntornoIntegral(): Application
         throw new RuntimeException('Entorno o caché inesperados.');
     }
 
-    // Ningún alias puede recuperar la conexión original de desarrollo.
+    // Ningun alias puede recuperar la conexion original de desarrollo
     $conexion = config('database.connections.mysql');
     $conexion['name'] = 'mysql';
     config(['database.default' => 'mysql', 'database.connections' => ['mysql' => $conexion]]);

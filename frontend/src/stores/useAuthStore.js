@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import authService from '../services/authService'
 import api, { mensajeError } from '../services/api'
 
+// Conserva la sesion actual en el cliente
 let verificacion
 let version = 0
 const useAuthStore = create((set, get) => ({

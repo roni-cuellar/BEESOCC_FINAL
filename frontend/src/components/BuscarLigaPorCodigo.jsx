@@ -4,6 +4,7 @@ import publicoService from '../services/publicoService'
 import { mensajeError } from '../services/api'
 import { Boton, Campo } from './ui'
 
+// Busca una liga publicada por su codigo
 const formatoCodigo = /^[2-9A-HJ-NP-Z]{10}$/i
 const formatoInvalido = 'Ingresa 10 letras o números del 2 al 9. Los códigos no usan I ni O.'
 

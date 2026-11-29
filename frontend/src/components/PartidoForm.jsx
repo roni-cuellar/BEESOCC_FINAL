@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Aviso from './Aviso'
 import { mensajeError } from '../services/api'
 import { fechaLocalCampo, fechaParaGuardar } from '../utils/partidos'
+// Recoge los participantes y los datos del partido
 function PartidoForm({ partido, inscripciones, permitirEquipos = true, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState({
     jornada: partido?.jornada || 1,

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+// Representa los datos y relaciones de asignacion arbitro
 class AsignacionArbitro extends Model
 {
     protected $table = 'asignaciones_arbitro';

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import IlustracionModulo from './IlustracionModulo'
 import { urlImagen } from '../services/api'
 
+// Muestra el logo del campeonato
 export default function LogoCampeonato({
   ruta,
   respaldo = <IlustracionModulo tipo="campeonatos" />,

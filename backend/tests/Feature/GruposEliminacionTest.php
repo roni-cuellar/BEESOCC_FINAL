@@ -194,7 +194,7 @@ class GruposEliminacionTest extends BackendTestCase
             $filas[] = ['campeonato_equipo_id' => $id, 'PTS' => 99, 'DG' => 7, 'GF' => 9];
         }
         $partidos = [];
-        // 1 vence 2; 2 vence 3; 3 vence 1; los tres vencen 4 con márgenes distintos.
+        // 1 vence 2; 2 vence 3; 3 vence 1; los tres vencen 4 con margenes distintos
         foreach ([[1, 2, 1, 0], [1, 3, 0, 1], [2, 3, 1, 0], [1, 4, 3, 0], [2, 4, 2, 0], [3, 4, 2, 0]] as [$a,$b,$gl,$gv]) {
             $partidos[] = ['local' => $a, 'visitante' => $b, 'goles_local' => $gl, 'goles_visitante' => $gv];
         }
@@ -378,7 +378,7 @@ class GruposEliminacionTest extends BackendTestCase
         $v = $this->vistaEliminacion($e);
         $this->assertCount(3, $v['clasificados']);
         $this->assertCount(1, $v['descansos']);
-        // Cambia el marcador, aunque no necesariamente el clasificado: la firma debe caducar.
+        // Cambia el marcador, aunque no necesariamente el clasificado: la firma debe caducar
         $c = $this->comoArbitro($e, fn () => $this->postJson('/api/partidos/'.$p->id.'/correcciones', ['motivo' => 'Eliminar gol duplicado ficticio', 'alcance' => 'eventos'])->assertCreated()->json('correccion'));
         $this->patchJson('/api/correcciones/'.$c['id'].'/autorizar', ['estado' => 'aprobada'])->assertOk();
         $this->comoArbitro($e, fn () => $this->postJson('/api/correcciones/'.$c['id'].'/aplicar', ['operaciones' => [['accion' => 'eliminar', 'evento_id' => $goles[0]['id']]]])->assertOk());

@@ -1,6 +1,6 @@
 import api from './api'
 
-// Las firmas y todos los resultados deportivos pertenecen a Laravel.
+// Las firmas y todos los resultados deportivos pertenecen a Laravel
 const grupoService = {
   crearFase: async (id, nombre) =>
     (await api.post(`/campeonatos/${id}/fases`, { nombre, tipo: 'grupos' })).data.fase,

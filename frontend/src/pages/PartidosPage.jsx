@@ -10,6 +10,7 @@ import Modal from '../components/Modal'
 import EstadoVista from '../components/EstadoVista'
 import Aviso from '../components/Aviso'
 import { estadosPartido } from '../utils/partidos'
+// Gestiona los partidos del campeonato
 function PartidosPage() {
   const { ligaId } = useParams()
   const eliminacion = useOutletContext()?.liga?.formato === 'eliminacion_directa'

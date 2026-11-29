@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Boton, Campo } from '../ui'
 import { nombreOrigen } from '../../utils/grupos'
 
+// Muestra los cruces que salen de la fase de grupos
 export default function CrucesGrupos({
   fase,
   clasificacion,

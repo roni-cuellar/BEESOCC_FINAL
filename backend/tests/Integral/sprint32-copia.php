@@ -45,7 +45,7 @@ $shaRespaldo = hash('sha256', $sql);
 verificarCopia(hash('sha256', $sql) === '5eaa69cbec6432296e86d0482368766ef5f9c507ec6ecda8dc04e53292b43347', 'Respaldo del 12 de noviembre identificado por SHA-256');
 verificarCopia(! preg_match('/^\s*(USE\s|CREATE\s+DATABASE|DROP\s+DATABASE|GRANT\s)/im', $sql)
     && ! preg_match('/`beesocc_v2`\s*\./i', $sql), 'Restauración sin selección de otra base');
-// El destino ya está vacío; no se ejecutan ni siquiera los DROP del respaldo.
+// El destino ya esta vacio; no se ejecutan ni siquiera los DROP del respaldo
 $sql = preg_replace('/^DROP TABLE IF EXISTS `[^`]+`;\s*$/m', '', $sql);
 $conexion = new mysqli($configuracion['host'], $configuracion['username'], $configuracion['password'], $base, (int) $configuracion['port']);
 verificarCopia($conexion->query('SELECT DATABASE()')->fetch_row()[0] === $base, 'Identidad del restaurador confirmada');
@@ -132,7 +132,7 @@ foreach ($claves as $c) {
 }
 verificarCopia(Artisan::call('migrate', ['--path' => $migracion, '--force' => true]) === 0 && DB::table('migrations')->count() === count($filasMigraciones) + 1, 'Reejecutar migrate no duplica tablas ni registros');
 
-// Los ensayos funcionales utilizan exclusivamente recursos ficticios nuevos.
+// Los ensayos funcionales utilizan exclusivamente recursos ficticios nuevos
 $usuarios = [];
 foreach (['admin', 'arbitro', 'ajeno'] as $rol) {
     $usuarios[$rol] = User::create(['name' => 'Ensayo 3.2 '.$rol, 'email' => 's32-'.$rol.'@example.test', 'password' => 'PruebaArbitral32!2026']);

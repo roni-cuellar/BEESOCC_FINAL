@@ -6,6 +6,7 @@ use App\Models\Campeonato;
 use App\Models\Plantilla;
 use Illuminate\Database\Eloquent\Builder;
 
+// Agrupa la identidad y los datos deportivos del jugador
 class FichaDeportivaService
 {
     private function plantillas(Campeonato $liga): Builder
@@ -51,8 +52,8 @@ class FichaDeportivaService
 
     public function identidades(Campeonato $liga): array
     {
-        // El ranking suma toda la liga. La identidad muestra la inscripción vigente
-        // o la última conocida si el jugador ya no tiene una inscripción activa.
+        // El ranking suma toda la liga. La identidad muestra la inscripcion vigente
+        // o la ultima conocida si el jugador ya no tiene una inscripcion activa
         $jugadores = $this->plantillas($liga)->get()
             ->filter(fn (Plantilla $fila) => $this->pertenece($fila, $liga))
             ->sortByDesc($this->vigente(...))->unique('jugador_id')->values()

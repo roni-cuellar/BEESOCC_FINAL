@@ -1,5 +1,6 @@
 import TablaDeportiva, { IdentidadDeportiva, PuestoDeportivo } from './TablaDeportiva'
 
+// Presenta las posiciones y sus datos deportivos
 const nombres = {
   PJ: 'Partidos jugados',
   PG: 'Ganados',
@@ -19,11 +20,12 @@ export default function TablaPosicionesDeportiva({
   equipos = {},
   destinoEquipo,
   clasificados,
+  adaptable = false,
 }) {
   return (
-    <TablaDeportiva titulo={titulo} descripcionId={descripcionId}>
-      <thead>
-        <tr>
+    <TablaDeportiva titulo={titulo} descripcionId={descripcionId} adaptable={adaptable}>
+      <thead role={adaptable ? 'rowgroup' : undefined}>
+        <tr role={adaptable ? 'row' : undefined}>
           <th scope="col">Pos.</th>
           <th scope="col">Equipo</th>
           {columnas.map((columna) => (
@@ -35,16 +37,21 @@ export default function TablaPosicionesDeportiva({
           ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody role={adaptable ? 'rowgroup' : undefined}>
         {filas.map((fila) => {
           const id = fila.campeonato_equipo_id ?? fila.equipo_id
           const equipo = equipos[id]
           return (
-            <tr key={id}>
-              <td>
+            <tr key={id} role={adaptable ? 'row' : undefined}>
+              <td role={adaptable ? 'cell' : undefined}>
+                {adaptable && (
+                  <span className="deportivo-etiqueta-movil" aria-hidden="true">
+                    Pos.
+                  </span>
+                )}
                 <PuestoDeportivo valor={fila.posicion} />
               </td>
-              <th scope="row">
+              <th scope="row" role={adaptable ? 'rowheader' : undefined}>
                 <IdentidadDeportiva
                   nombre={fila.nombre}
                   imagen={equipo?.escudo}
@@ -60,7 +67,12 @@ export default function TablaPosicionesDeportiva({
                 )}
               </th>
               {columnas.map((columna) => (
-                <td key={columna}>
+                <td key={columna} role={adaptable ? 'cell' : undefined}>
+                  {adaptable && (
+                    <span className="deportivo-etiqueta-movil" aria-hidden="true">
+                      {columna}
+                    </span>
+                  )}
                   {columna === 'PTS' ? (
                     <strong className="deportivo-total">{fila[columna]}</strong>
                   ) : (

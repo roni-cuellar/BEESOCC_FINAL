@@ -10,8 +10,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
+// Gestiona el arbitro vigente y el historial de asignaciones
 class AsignacionArbitroController extends Controller
 {
+    // Busca la cuenta por correo exacto antes de asignarla
     public function buscarUsuario(Request $request, Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('gestionarArbitros', $campeonato);
@@ -20,7 +22,7 @@ class AsignacionArbitroController extends Controller
             'email.email' => 'Indica un correo electrónico válido.',
             'email.max' => 'El correo no debe superar 255 caracteres.',
         ]);
-        // Coincidencia exacta: no se ofrece un catálogo de cuentas.
+        // Coincidencia exacta: no se ofrece un catalogo de cuentas
         $usuario = User::where('email', $datos['email'])->whereKeyNot($request->user()->id)
             ->first(['id', 'name']);
 
@@ -79,6 +81,7 @@ class AsignacionArbitroController extends Controller
         ]);
     }
 
+    // Guarda un registro de asignacion arbitro
     public function store(Request $request, Campeonato $campeonato, AsignacionArbitroService $servicio): JsonResponse
     {
         Gate::authorize('gestionarArbitros', $campeonato);
@@ -88,6 +91,7 @@ class AsignacionArbitroController extends Controller
         return response()->json(['message' => 'Árbitro asignado correctamente.', 'asignacion' => $asignacion], 201);
     }
 
+    // Actualiza los datos de asignacion arbitro
     public function update(Request $request, Campeonato $campeonato, AsignacionArbitroService $servicio): JsonResponse
     {
         Gate::authorize('gestionarArbitros', $campeonato);

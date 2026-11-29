@@ -243,8 +243,8 @@ it('muestra procedencias entre rondas y resultados recibidos sin sumar globales 
     },
   }
   const html = render(<CuadroEliminacion fase={fase} ligaId={4} marcadores={marcadores} />)
-  expect(html).toContain('Águilas 2 – 2 Leones')
-  expect(html).toContain('Resultado oficial')
+  expect(html).toMatch(/<strong>Águilas<\/strong>.*>2 – 2<.*<strong>Leones<\/strong>/)
+  expect(html).toContain('Ver partido')
   expect(html).toContain('/ligas/4/partidos/30')
   expect(html).not.toContain('Global:')
 })
@@ -261,7 +261,7 @@ it.each(['programado', 'en_curso', 'finalizado'])(
       />,
     )
     expect(html).toContain(estado.replaceAll('_', ' '))
-    expect(html).toContain('Resultado no oficial')
+    expect(html).toContain('Sin marcador')
     expect(html).not.toContain('Solicitar avance')
     expect(partidosOficiales(sinOficial, ronda)).toBe(false)
   },

@@ -1,4 +1,4 @@
-// Datos ficticios y adaptador cerrado: este escenario nunca llama a Laravel.
+// Datos ficticios y adaptador cerrado: este escenario nunca llama a Laravel
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import AppRoutes from '../../src/routes/AppRoutes'
@@ -42,7 +42,7 @@ api.defaults.adapter = async config => {
     respuesta = vista
   } else if (method === 'post' && url === '/fases/7/generar-llaves') {
     if (!vista || datos.confirmacion !== vista.confirmacion || JSON.stringify(datos.siembra) !== JSON.stringify(vista.siembra)) rechazar(409, 'La vista previa no coincide.')
-    // Respuesta deportiva fija para probar la presentación; no sustituye reglas del backend.
+    // Respuesta deportiva fija para probar la presentacion; no sustituye reglas del backend
     fase.equipos = inscripciones.map(i => ({ id: i.id + 100, inscripcion: i }))
     fase.rondas = [
       { id: 1, numero: 1, nombre: 'Semifinal', estado: 'en_curso', ...datos.rondas[0], llaves: [

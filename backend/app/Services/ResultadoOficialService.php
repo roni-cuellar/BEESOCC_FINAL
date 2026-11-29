@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\EventoEstadistico;
 use App\Models\Partido;
 
+// Determina el resultado que cuenta en la competencia
 class ResultadoOficialService
 {
     public function comprobarEventos(Partido $partido): void

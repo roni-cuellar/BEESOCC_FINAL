@@ -38,7 +38,7 @@ $partidos = DB::select("SELECT COLUMN_NAME,IS_NULLABLE FROM information_schema.C
 verificar42(count($partidos) === 4 && collect($partidos)->every(fn ($c) => $c->IS_NULLABLE === 'YES'), 'Ubicación histórica nullable');
 verificar42(count(DB::select("SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=? AND TABLE_NAME='partidos' AND REFERENCED_TABLE_NAME IN ('fases','grupos','llaves')", [$base])) === 3, 'Tres FK de ubicación en partidos');
 verificar42(count(DB::select("SHOW INDEX FROM partidos WHERE Key_name='partidos_llave_id_numero_serie_unique'")) === 2, 'Índice único llave/serie');
-// Ensayos SQL dentro de transacciones de la copia: nunca contra la principal.
+// Ensayos SQL dentro de transacciones de la copia: nunca contra la principal
 $campeonato = DB::table('campeonatos')->first()->id;
 DB::beginTransaction();
 try {

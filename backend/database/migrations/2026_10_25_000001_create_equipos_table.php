@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Crea los equipos reutilizables entre campeonatos.
+    // Crea los equipos reutilizables entre campeonatos
     public function up(): void
     {
         Schema::create('equipos', function (Blueprint $table) {
@@ -18,7 +18,7 @@ return new class extends Migration
         });
     }
 
-    // Define cómo revertir esta migración.
+    // Define como revertir esta migracion
     public function down(): void
     {
         Schema::dropIfExists('equipos');

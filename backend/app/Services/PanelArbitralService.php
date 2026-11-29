@@ -6,6 +6,7 @@ use App\Models\Partido;
 use App\Models\Plantilla;
 use Illuminate\Support\Str;
 
+// Controla el acta y el tiempo acumulado del partido
 class PanelArbitralService
 {
     private function limites(Partido $partido): array
@@ -36,6 +37,7 @@ class PanelArbitralService
         return $elegibles;
     }
 
+    // Comprueba que los titulares pertenezcan a las plantillas y cumplan los cupos
     private function comprobarTitulares(Partido $partido, array $titulares, bool $completos): void
     {
         ['minimo' => $minimo, 'maximo' => $maximo] = $this->limites($partido);
@@ -52,6 +54,7 @@ class PanelArbitralService
         abort_unless(count(array_unique($jugadores)) === count($jugadores), 422, 'Un jugador solo puede aparecer una vez entre los titulares.');
     }
 
+    // Rechaza una accion basada en una version vieja del acta
     public function comprobarVersion(Partido $partido, int $version): void
     {
         abort_unless($partido->version_panel === $version, 409, 'El panel cambió en otra consulta. Revisa el estado actualizado.');
@@ -69,6 +72,7 @@ class PanelArbitralService
         $partido->save();
     }
 
+    // Suma el tramo en curso al tiempo ya guardado
     private function segundos(Partido $partido, int $ahora): int
     {
         $tramo = $partido->reloj_desde ? max(0, $ahora - $partido->reloj_desde->timestamp) : 0;
@@ -81,7 +85,7 @@ class PanelArbitralService
         return intdiv($this->segundos($partido, now()->timestamp), 60);
     }
 
-    // Las transiciones deportivas conservan sus reglas; solo sincronizan el reloj.
+    // Las transiciones deportivas conservan sus reglas; solo sincronizan el reloj
     public function alCambiarEstado(Partido $partido, string $destino): void
     {
         if ($partido->duracion_minutos === null || $destino === $partido->estado) {
@@ -98,6 +102,7 @@ class PanelArbitralService
         $partido->version_panel++;
     }
 
+    // Aplica la accion del reloj a la version vigente del partido
     public function moverReloj(Partido $partido, string $accion, int $version): void
     {
         $this->comprobarVersion($partido, $version);

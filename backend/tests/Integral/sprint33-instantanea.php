@@ -1,6 +1,6 @@
 <?php
 
-// Guarda huellas lógicas; nunca incluye datos personales en el informe.
+// Guarda huellas logicas; nunca incluye datos personales en el informe
 function instantanea(PDO $pdo, ?array $columnas = null): array
 {
     $pdo->exec("SET time_zone = '+00:00'");

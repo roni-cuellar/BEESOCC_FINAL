@@ -50,7 +50,7 @@ if (hash_file('sha256', base_path($ruta)) !== $manifesto['sha256_migracion']) {
 $migracionesAntes = DB::table('migrations')->orderBy('id')->get()->toArray();
 $prefijoEvidencia = getenv('BEESOCC_SPRINT_EVIDENCIA') === '43' ? 'sprint43' : 'sprint42';
 if ($prefijoEvidencia === 'sprint43') {
-    // Comparar la liga restaurada sin sobrescribir la evidencia de 4.2.
+    // Comparar la liga restaurada sin sobrescribir la evidencia de 4.2
     require __DIR__.'/sprint43-ligas.php';
     $ligasAntes = consultarLigas43();
 }

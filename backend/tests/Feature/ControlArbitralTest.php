@@ -44,12 +44,54 @@ class ControlArbitralTest extends BackendTestCase
         $this->getJson($ruta.'/marcador')->assertStatus($codigo);
         $this->getJson($ruta.'/plantillas-arbitrales')->assertStatus($codigo);
         $this->getJson($ruta.'/eventos')->assertStatus($codigo);
+        $this->getJson('/api/mis-arbitrajes/'.$escenario['campeonato']['id'].'/equipos')->assertStatus($codigo);
         foreach (['en_curso', 'suspendido', 'finalizado'] as $estado) {
             $this->patchJson($ruta, ['estado' => $estado])->assertStatus($codigo);
         }
         $this->postJson($ruta.'/eventos', $this->datos($escenario))->assertStatus($codigo);
         $this->assertDatabaseHas('partidos', ['id' => $escenario['partido']['id'], 'estado' => 'programado']);
         $this->assertDatabaseCount('eventos_estadisticos', 0);
+    }
+
+    public function test_arbitro_consulta_equipos_privados_y_solo_los_campos_necesarios_de_sus_plantillas(): void
+    {
+        $e = $this->preparar();
+        $campeonato = Campeonato::findOrFail($e['campeonato']['id']);
+        $local = $campeonato->inscripcionesEquipos()->findOrFail($e['local']['id']);
+        $visitante = $campeonato->inscripcionesEquipos()->findOrFail($e['visitante']['id']);
+        $local->equipo->update(['escudo' => 'equipos/aguilas.png']);
+        $visitante->update(['estado' => 'retirado']);
+
+        $elegible = $local->plantillas()->findOrFail($e['plantillaLocal']['id']);
+        $elegible->update(['fecha_ingreso' => today(), 'fecha_salida' => today()]);
+        $elegible->jugador->update(['foto' => 'jugadores/carlos.png']);
+        $visitante->plantillas()->update(['fecha_ingreso' => today()->addDay()]);
+        $local->plantillas()->create([
+            'jugador_id' => $e['plantillaVisitante']['jugador_id'], 'dorsal' => 11,
+            'posicion' => 'Defensa', 'fecha_ingreso' => today()->subDays(2),
+            'fecha_salida' => today()->subDay(),
+        ]);
+
+        $this->assertFalse($campeonato->publicado);
+        $this->entrar($e['arbitro']);
+        $this->getJson('/api/mis-arbitrajes/'.$campeonato->id.'/equipos')
+            ->assertOk()
+            ->assertExactJson([
+                [
+                    'id' => $visitante->id, 'equipo_id' => $visitante->equipo_id, 'estado' => 'retirado',
+                    'equipo' => ['id' => $visitante->equipo_id, 'nombre' => 'Leones', 'ciudad' => 'Bogotá', 'escudo' => null],
+                    'plantillas' => [],
+                ],
+                [
+                    'id' => $local->id, 'equipo_id' => $local->equipo_id, 'estado' => 'activo',
+                    'equipo' => ['id' => $local->equipo_id, 'nombre' => 'Águilas', 'ciudad' => 'Bogotá', 'escudo' => 'equipos/aguilas.png'],
+                    'plantillas' => [[
+                        'id' => $elegible->id, 'campeonato_equipo_id' => $local->id, 'jugador_id' => $elegible->jugador_id,
+                        'dorsal' => 10, 'posicion' => 'Delantero',
+                        'jugador' => ['id' => $elegible->jugador_id, 'nombre' => 'Carlos', 'apellido' => 'Pérez', 'foto' => 'jugadores/carlos.png'],
+                    ]],
+                ],
+            ]);
     }
 
     public function test_arbitro_consulta_inicia_suspende_reanuda_y_finaliza_sin_administrar(): void

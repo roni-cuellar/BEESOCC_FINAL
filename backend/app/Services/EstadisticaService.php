@@ -7,6 +7,7 @@ use App\Models\EventoEstadistico;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 
+// Resume los eventos y resultados del campeonato
 class EstadisticaService
 {
     private const TIPOS_JUGADOR = [
@@ -63,7 +64,7 @@ class EstadisticaService
         return $totales;
     }
 
-    // Las cinco clasificaciones usan el mismo conteo, cambiando solo el tipo.
+    // Las cinco clasificaciones usan el mismo conteo, cambiando solo el tipo
     private function clasificacionJugadores(Campeonato $campeonato, string $tipo, string $estadistica): JsonResponse
     {
         $eventos = $this->eventosCampeonato($campeonato)->where('tipo', $tipo)
@@ -78,7 +79,7 @@ class EstadisticaService
                 return response()->json(['message' => 'No se pueden calcular las estadísticas: un evento tiene una inscripción o jugador inconsistente con el campeonato.'], 409);
             }
 
-            // Se agrupa por jugador, incluso si tuvo varias inscripciones.
+            // Se agrupa por jugador, incluso si tuvo varias inscripciones
             $jugador = $plantilla->jugador;
 
             if (! isset($resultados[$jugador->id])) {
@@ -143,14 +144,14 @@ class EstadisticaService
             }
 
             if (in_array($evento->tipo, ['gol', 'autogol'])) {
-                // El acta conserva esos goles reales, pero el total oficial de equipo usa el 3–0.
+                // El acta conserva esos goles reales, pero el total oficial de equipo usa el 3–0
                 if ($evento->equipoPartido->partido->tipo_resultado === 'administrativo') {
                     continue;
                 }
-                // El gol se atribuye al participante beneficiado.
+                // El gol se atribuye al participante beneficiado
                 $inscripcionId = $evento->equipoPartido->campeonato_equipo_id;
             } else {
-                // Las sanciones y faltas pertenecen a la inscripción histórica del jugador.
+                // Las sanciones y faltas pertenecen a la inscripcion historica del jugador
                 $inscripcionId = $evento->plantilla->campeonato_equipo_id;
             }
 

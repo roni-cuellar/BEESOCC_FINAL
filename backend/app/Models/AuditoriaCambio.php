@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
+// Representa los datos y relaciones de auditoria cambio
 class AuditoriaCambio extends Model
 {
     protected $table = 'auditoria_cambios';
@@ -31,7 +32,7 @@ class AuditoriaCambio extends Model
 
     protected static function booted(): void
     {
-        // La aplicación agrega registros; nunca reescribe ni elimina la bitácora.
+        // La aplicacion agrega registros; nunca reescribe ni elimina la bitacora
         static::updating(fn () => throw new LogicException('La auditoría es inmutable.'));
         static::deleting(fn () => throw new LogicException('La auditoría es inmutable.'));
     }

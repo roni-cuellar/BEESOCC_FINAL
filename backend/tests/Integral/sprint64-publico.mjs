@@ -1,4 +1,4 @@
-// Laboratorio conservado de 6.3: no restaura datos ni ejecuta migraciones.
+// Laboratorio conservado de 6.3: no restaura datos ni ejecuta migraciones
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createHmac } from 'node:crypto'

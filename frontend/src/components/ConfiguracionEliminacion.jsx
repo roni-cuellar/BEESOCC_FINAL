@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Campo, Boton } from './ui'
 import { datosCuadro, validarSiembra } from '../utils/eliminacion'
 
+// Recoge las opciones para generar el cuadro
 export default function ConfiguracionEliminacion({
   inscripciones,
   bloqueado,

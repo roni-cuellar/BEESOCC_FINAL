@@ -3,6 +3,7 @@ import Modal from './Modal'
 import Aviso from './Aviso'
 import { mensajeError } from '../services/api'
 import Boton from './ui/Boton'
+// Pide confirmacion antes de ejecutar una accion
 function Confirmacion({ titulo, texto, onConfirmar, onCerrar }) {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')

@@ -2,7 +2,7 @@
 
 use Illuminate\Contracts\Console\Kernel;
 
-// Solo lectura: no ejecuta migraciones ni modifica la configuración de Laravel.
+// Solo lectura: no ejecuta migraciones ni modifica la configuracion de Laravel
 $etapa = 'configuracion';
 try {
     require dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -31,7 +31,7 @@ try {
     echo json_encode(['ok' => true, 'base' => $identidad['base'], 'motor' => $identidad['motor'],
         'host' => $configuracion['host'], 'puerto' => $configuracion['port'], 'migracion_identica' => true], JSON_PRETTY_PRINT);
 } catch (Throwable $error) {
-    // No se muestran DSN, usuarios, contraseñas ni trazas con configuración privada.
+    // No se muestran DSN, usuarios, contrasenas ni trazas con configuracion privada
     echo json_encode(['ok' => false, 'etapa' => $etapa,
         'motivo' => $etapa === 'conexion_principal' ? 'No se pudo confirmar la conexión y la identidad de la principal.' : 'Falló una verificación previa; detener sin escrituras.'], JSON_PRETTY_PRINT);
     exit(1);

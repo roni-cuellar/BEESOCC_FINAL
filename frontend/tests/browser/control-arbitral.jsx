@@ -1,8 +1,10 @@
-// Escenario de navegador aislado: todas las peticiones se resuelven en memoria.
+// Escenario de navegador aislado: todas las peticiones se resuelven en memoria
 import { MemoryRouter } from 'react-router-dom'
 import api from '../../src/services/api'
 import useAuthStore from '../../src/stores/useAuthStore'
 import AppRoutes from '../../src/routes/AppRoutes'
+import escudo from '../../src/assets/branding/nuevos/logo-normal.png'
+import foto from '../../src/assets/branding/optimizadas/plantillas.png'
 import '../../src/styles/global.css'
 import '../../src/styles/inicio.css'
 import '../../src/styles/aplicacion.css'
@@ -41,7 +43,10 @@ api.defaults.adapter = async config => {
   let respuesta
   if (method !== 'get' && siguienteError) { const codigo = siguienteError; siguienteError = null; rechazar(codigo) }
   if (method === 'get' && url === '/mis-arbitrajes') respuesta = { asignaciones: revocado ? [] : [{ id: 1, fecha_inicio: '2026-11-12', campeonato: { id: 4, nombre: 'Copa de prueba aislada', temporada: '2026', estado: 'en_curso' } }] }
-  else if (method === 'get' && url === '/mis-arbitrajes/4/equipos') respuesta = participantes.map(p => ({ id: p.id, equipo: p.campeonato_equipo.equipo, plantillas: p.rol === 'local' ? plantillas[p.id] : [] }))
+  else if (method === 'get' && url === '/mis-arbitrajes/4/equipos') respuesta = [
+    { id: 10, estado: 'activo', equipo: { ...participantes[0].campeonato_equipo.equipo, ciudad: 'Bogotá', escudo }, plantillas: plantillas[10].map(p => ({ ...p, posicion: 'Defensa', jugador: { ...p.jugador, foto: p.id === 1 ? foto : null } })) },
+    { id: 20, estado: 'retirado', equipo: { ...participantes[1].campeonato_equipo.equipo, ciudad: 'Medellín' }, plantillas: [] },
+  ]
   else if (method === 'get' && url === '/mis-arbitrajes/4/partidos') respuesta = [partido]
   else if (method === 'get' && url === '/partidos/3') respuesta = partido
   else if (method === 'get' && url === '/partidos/3/marcador') respuesta = { local: marcador('local'), visitante: marcador('visitante') }

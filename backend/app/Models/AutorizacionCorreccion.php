@@ -5,13 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+// Representa los datos y relaciones de las autorizaciones de correccion
 class AutorizacionCorreccion extends Model
 {
     protected $table = 'autorizaciones_correccion';
 
     public $timestamps = false;
 
-    // Los responsables, estados y fechas solo los asigna el servicio.
+    // Los responsables, estados y fechas solo los asigna el servicio
     protected $fillable = ['motivo', 'alcance'];
 
     protected function casts(): array

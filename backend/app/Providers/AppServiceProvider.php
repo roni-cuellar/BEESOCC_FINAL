@@ -4,10 +4,11 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 
+// Registra y prepara servicios al iniciar Laravel
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Registra los servicios de la aplicacion
      */
     public function register(): void
     {
@@ -15,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * Prepara los servicios al iniciar Laravel
      */
     public function boot(): void
     {

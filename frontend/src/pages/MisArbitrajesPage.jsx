@@ -7,6 +7,7 @@ import EncabezadoPagina from '../components/layout/EncabezadoPagina'
 import Aviso from '../components/Aviso'
 import EstadoVista from '../components/EstadoVista'
 
+// Muestra los campeonatos asignados al arbitro
 export function ListaArbitrajes({ asignaciones }) {
   return (
     <div className="grid gap-5 md:grid-cols-2">

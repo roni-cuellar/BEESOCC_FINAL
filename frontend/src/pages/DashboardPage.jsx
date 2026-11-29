@@ -17,6 +17,7 @@ import ResumenDeportivo from '../components/ResumenDeportivo'
 import TablaPosicionesDeportiva from '../components/deportivo/TablaPosicionesDeportiva'
 import Icono from '../components/Icono'
 
+// Muestra el estado general del campeonato
 function DashboardPage() {
   const { liga } = useOutletContext()
   const eliminacion = liga.formato === 'eliminacion_directa'

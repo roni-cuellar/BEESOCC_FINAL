@@ -41,7 +41,7 @@ test('Zustand conserva la recarga reciente aunque la anterior termine después',
   }
 })
 
-// El adaptador comprueba contratos HTTP sin conectarse ni escribir en una base.
+// El adaptador comprueba contratos HTTP sin conectarse ni escribir en una base
 const datos = { nombre: 'Solo prueba de contrato' }
 const casos = [
   ['listar ligas', () => liga.listar(), 'get', '/campeonatos'],

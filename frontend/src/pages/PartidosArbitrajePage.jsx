@@ -6,6 +6,7 @@ import { mensajeError } from '../services/api'
 import PartidoCard from '../components/PartidoCard'
 import EstadoVista from '../components/EstadoVista'
 
+// Muestra los partidos disponibles para el arbitro
 export default function PartidosArbitrajePage() {
   const { comprobarAcceso, liga } = useOutletContext()
   const { ligaId } = useParams()
@@ -36,7 +37,7 @@ export default function PartidosArbitrajePage() {
       }
     }
     cargar()
-    // Al recuperar el foco se vuelve a comprobar la asignación en Laravel.
+    // Al recuperar el foco se vuelve a comprobar la asignacion en Laravel
     const actualizar = () => setRevision((v) => v + 1)
     window.addEventListener('focus', actualizar)
     const intervalo = window.setInterval(actualizar, 30000)

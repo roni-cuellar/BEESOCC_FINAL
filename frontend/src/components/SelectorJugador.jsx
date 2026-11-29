@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import ImagenEntidad from './ImagenEntidad'
 import { buscarJugadores, nombreCompleto } from '../utils/inscripciones'
 
+// Ayuda a buscar y seleccionar un jugador
 export default function SelectorJugador({ jugadores, valor, onSeleccion, deshabilitado }) {
   const id = useId()
   const listaId = id + '-resultados'

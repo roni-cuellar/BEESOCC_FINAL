@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Sidebar from '../Sidebar'
 import useAuthStore from '../../stores/useAuthStore'
 
+// Organiza la navegacion publica del campeonato
 export default function MenuEspectador({ ligaId, abierta, onCerrar }) {
   const { usuario, verificado, verificar } = useAuthStore()
   useEffect(() => {

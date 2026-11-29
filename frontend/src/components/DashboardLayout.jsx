@@ -4,6 +4,7 @@ import useLigaStore from '../stores/useLigaStore'
 import Sidebar from './Sidebar'
 import HeaderDashboard from './HeaderDashboard'
 import EstadoVista from './EstadoVista'
+// Organiza las secciones privadas del campeonato
 function DashboardLayout() {
   const { ligaId } = useParams()
   const { liga, error, cargando, cargarLiga } = useLigaStore()

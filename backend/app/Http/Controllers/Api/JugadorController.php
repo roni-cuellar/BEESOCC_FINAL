@@ -7,10 +7,13 @@ use App\Models\Jugador;
 use App\Services\ImagenCatalogoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Gestiona el catalogo de jugadores del propietario
 class JugadorController extends Controller
 {
+    // Lista los registros de jugadores
     public function index(Request $request): JsonResponse
     {
         $jugadores = $request->user()->jugadores()->latest()->orderByDesc('id')->get();
@@ -18,6 +21,7 @@ class JugadorController extends Controller
         return response()->json($jugadores);
     }
 
+    // Guarda un registro de jugadores
     public function store(Request $request, ImagenCatalogoService $imagenes): JsonResponse
     {
         Gate::authorize('create', Jugador::class);
@@ -28,6 +32,7 @@ class JugadorController extends Controller
             'apellido' => 'required|string|max:100',
             'fecha_nacimiento' => 'required|date|before_or_equal:today',
             'foto' => ImagenCatalogoService::REGLA,
+            'foto_asset_id' => 'missing',
             'eliminar_imagen' => 'sometimes|boolean',
         ], [
             'prohibited' => 'El propietario lo asigna el servidor y no se puede modificar.',
@@ -52,6 +57,7 @@ class JugadorController extends Controller
         ], 201);
     }
 
+    // Consulta el detalle de jugadores
     public function show(Jugador $jugador): JsonResponse
     {
         Gate::authorize('usar', $jugador);
@@ -59,10 +65,11 @@ class JugadorController extends Controller
         return response()->json($jugador);
     }
 
+    // Actualiza los datos de jugadores
     public function update(Request $request, Jugador $jugador, ImagenCatalogoService $imagenes): JsonResponse
     {
         Gate::authorize('update', $jugador);
-        // Solo se actualizan los campos enviados y validados.
+        // Solo se actualizan los campos enviados y validados
         $datos = $request->validate([
             'administrador_id' => 'prohibited',
             'user_id' => 'prohibited',
@@ -70,6 +77,7 @@ class JugadorController extends Controller
             'apellido' => 'sometimes|required|string|max:100',
             'fecha_nacimiento' => 'sometimes|required|date|before_or_equal:today',
             'foto' => ImagenCatalogoService::REGLA,
+            'foto_asset_id' => 'missing',
             'eliminar_imagen' => 'sometimes|boolean',
         ], [
             'prohibited' => 'El propietario lo asigna el servidor y no se puede modificar.',
@@ -94,17 +102,29 @@ class JugadorController extends Controller
         ]);
     }
 
-    public function destroy(Jugador $jugador): JsonResponse
+    // Elimina o retira el registro de jugadores
+    public function destroy(Jugador $jugador, ImagenCatalogoService $imagenes): JsonResponse
     {
         Gate::authorize('delete', $jugador);
-        if ($jugador->plantillas()->exists()) {
-            return response()->json([
-                'message' => 'No se puede eliminar el jugador porque tiene inscripciones en plantillas.',
-            ], 409);
+        $borrado = DB::transaction(function () use ($jugador) {
+            $registro = Jugador::query()->lockForUpdate()->findOrFail($jugador->getKey());
+            if ($registro->plantillas()->exists()) {
+                return null;
+            }
+            abort_unless($registro->delete(), 409, 'No se pudo eliminar el registro.');
+
+            return $registro;
+        });
+        if (! $borrado) {
+            return response()->json(['message' => 'No se puede eliminar el jugador porque tiene inscripciones en plantillas.'], 409);
         }
 
-        $jugador->delete();
+        $limpieza = $imagenes->limpiarTrasBorrado($borrado->foto_asset_id, $borrado->foto, 'beesocc/jugadores');
+        $mensaje = 'Jugador eliminado correctamente.';
+        if ($limpieza === 'pendiente') {
+            $mensaje .= ' La limpieza de la imagen en Cloudinary quedó pendiente.';
+        }
 
-        return response()->json(['message' => 'Jugador eliminado correctamente.']);
+        return response()->json(['message' => $mensaje, 'limpieza_imagen' => $limpieza]);
     }
 }

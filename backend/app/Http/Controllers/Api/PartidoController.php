@@ -21,8 +21,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
+// Gestiona el calendario, los partidos y sus cambios de estado
 class PartidoController extends Controller
 {
+    // Lista los registros de partidos
     public function index(Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('view', $campeonato);
@@ -39,12 +41,13 @@ class PartidoController extends Controller
         return response()->json(app(MarcadorService::class)->calcular($partido));
     }
 
+    // Genera el calendario a partir de las inscripciones activas
     public function generarCalendario(Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('update', $campeonato);
 
         return DB::transaction(function () use ($campeonato) {
-            // Dos generaciones del mismo campeonato deben esperar este bloqueo.
+            // Dos generaciones del mismo campeonato deben esperar este bloqueo
             $campeonato = app(IntegridadCampeonatoService::class)->bloquear($campeonato->id, true);
 
             if ($campeonato->partidos()->exists()) {
@@ -74,9 +77,9 @@ class PartidoController extends Controller
                 return response()->json(['message' => 'Se necesitan por lo menos dos equipos activos para generar el calendario.'], 422);
             }
 
-            // Construye los enfrentamientos sin guardar datos todavía.
+            // Construye los enfrentamientos sin guardar datos todavia
             if ($cantidadEquipos % 2 !== 0) {
-                $equipos[] = null; // Esta posición representa el descanso.
+                $equipos[] = null; // Esta posicion representa el descanso
             }
 
             $cantidadPosiciones = count($equipos);
@@ -95,7 +98,7 @@ class PartidoController extends Controller
                             continue;
                         }
 
-                        // Alterna la localía y la invierte en la segunda vuelta.
+                        // Alterna la localia y la invierte en la segunda vuelta
                         if (($ronda % 2 !== 0) !== ($vuelta === 2)) {
                             $auxiliar = $local;
                             $local = $visitante;
@@ -109,13 +112,13 @@ class PartidoController extends Controller
                         ];
                     }
 
-                    // Mantiene el primer equipo fijo y rota los demás.
+                    // Mantiene el primer equipo fijo y rota los demas
                     $ultimo = array_pop($rotacion);
                     array_splice($rotacion, 1, 0, [$ultimo]);
                 }
             }
 
-            // Guarda cada partido y sus dos participantes en la misma transacción.
+            // Guarda cada partido y sus dos participantes en la misma transaccion
             foreach ($calendario as $encuentro) {
                 $partido = $campeonato->partidos()->create([
                     'jornada' => $encuentro['jornada'],
@@ -142,10 +145,11 @@ class PartidoController extends Controller
         });
     }
 
+    // Guarda un registro de partidos
     public function store(Request $request, Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('update', $campeonato);
-        // Los IDs corresponden a inscripciones activas del campeonato de la URL.
+        // Los IDs corresponden a inscripciones activas del campeonato de la URL
         $equipoActivo = Rule::exists('campeonato_equipos', 'id')
             ->where('campeonato_id', $campeonato->id)->where('estado', 'activo');
 
@@ -196,6 +200,7 @@ class PartidoController extends Controller
         });
     }
 
+    // Consulta el detalle de partidos
     public function show(Partido $partido): JsonResponse
     {
         Gate::authorize('view', $partido);
@@ -203,6 +208,7 @@ class PartidoController extends Controller
         return response()->json($partido->load(['campeonato', 'participantes.campeonatoEquipo.equipo']));
     }
 
+    // Actualiza los datos de partidos
     public function update(Request $request, Partido $partido): JsonResponse
     {
         if ($request->has('estado')) {
@@ -239,7 +245,7 @@ class PartidoController extends Controller
         }
 
         return DB::transaction(function () use ($request, $datos, $partido) {
-            // Serializa las modificaciones del mismo partido.
+            // Serializa las modificaciones del mismo partido
             app(IntegridadCampeonatoService::class)->bloquear($partido->campeonato_id);
             $partido = Partido::whereKey($partido->id)->lockForUpdate()->firstOrFail();
             abort_if($partido->campeonato->estado !== 'planificacion' && (isset($datos['local_id']) || isset($datos['visitante_id']) || isset($datos['jornada'])), 409, 'La estructura deportiva ya está cerrada.');
@@ -274,7 +280,7 @@ class PartidoController extends Controller
                 }
 
                 if ((int) $datos['local_id'] === (int) $visitante->campeonato_equipo_id) {
-                    // Intercambia roles sin repetir equipo ni rol durante la transacción.
+                    // Intercambia roles sin repetir equipo ni rol durante la transaccion
                     $local->update(['rol' => 'temporal']);
                     $visitante->update(['rol' => 'local']);
                     $local->update(['rol' => 'visitante']);
@@ -357,6 +363,7 @@ class PartidoController extends Controller
         return $this->cambiarEstado($request, $partido);
     }
 
+    // Elimina o retira el registro de partidos
     public function destroy(Partido $partido): JsonResponse
     {
         Gate::authorize('delete', $partido);
@@ -375,7 +382,7 @@ class PartidoController extends Controller
                 return response()->json(['message' => 'No se puede eliminar el partido porque tiene eventos estadísticos.'], 409);
             }
 
-            // La cascada elimina únicamente el partido y sus participaciones.
+            // La cascada elimina unicamente el partido y sus participaciones
             $partido->delete();
 
             return response()->json(['message' => 'Partido eliminado correctamente.']);

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+// Representa una cuenta y sus relaciones con campeonatos
 class User extends Authenticatable
 {
     public function asignacionesArbitro(): HasMany
@@ -21,6 +22,7 @@ class User extends Authenticatable
         return $this->hasMany(AsignacionArbitro::class, 'autorizado_por');
     }
 
+    // Comprueba si la cuenta tiene una asignacion vigente
     public function esArbitroDe(Campeonato $campeonato): bool
     {
         return $campeonato->administrador_id !== null && (int) $campeonato->administrador_id !== (int) $this->id
@@ -47,7 +49,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * Campos que el modelo permite asignar en grupo
      *
      * @var list<string>
      */
@@ -58,7 +60,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Campos que el modelo oculta al preparar una respuesta
      *
      * @var list<string>
      */
@@ -68,7 +70,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Define como convertir los valores de cada campo
      *
      * @return array<string, string>
      */

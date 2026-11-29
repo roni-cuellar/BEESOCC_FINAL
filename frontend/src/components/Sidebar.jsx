@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../assets/branding/logo.png'
 import Icono from './Icono'
+// Muestra el menu lateral del campeonato
 const enlaces = [
   ['dashboard', 'Resumen', 'resumen'],
   ['arbitros', 'Árbitros', 'jugadores'],

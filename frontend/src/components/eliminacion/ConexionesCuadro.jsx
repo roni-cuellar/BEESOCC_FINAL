@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+// Dibuja las conexiones entre llaves del cuadro
 export default function ConexionesCuadro({ lienzo, conexiones }) {
   const [trazos, setTrazos] = useState([])
 

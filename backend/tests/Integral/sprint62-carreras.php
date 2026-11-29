@@ -1,6 +1,6 @@
 <?php
 
-// Procesos Laravel independientes; no simula HTTP ni reemplaza sus pruebas.
+// Procesos Laravel independientes; no simula HTTP ni reemplaza sus pruebas
 use App\Http\Controllers\Api\CampeonatoEquipoController;
 use App\Http\Controllers\Api\EventoEstadisticoController;
 use App\Http\Controllers\Api\PartidoController;
@@ -23,7 +23,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
-// Un fallo CLI debe devolver error al orquestador, sin imprimir configuración privada.
+// Un fallo CLI debe devolver error al orquestador, sin imprimir configuracion privada
 set_exception_handler(function (Throwable $error) {
     fwrite(STDERR, 'Validación 6.2 fallida: '.get_class($error).PHP_EOL);
     exit(1);
@@ -132,7 +132,7 @@ foreach (['jugador', 'dorsal', 'alta_baja', 'cambio_dorsal', 'baja_evento', 'ret
         $partido = $c->partidos()->sole();
         $plantilla = Plantilla::create($datos + ['campeonato_equipo_id' => $ids[0]]);
         $local = $partido->participantes()->where('rol', 'local')->sole();
-        // Resultado oficial ficticio preparado; la carrera ejercita retiro contra avance.
+        // Resultado oficial ficticio preparado; la carrera ejercita retiro contra avance
         DB::table('partidos')->where('id', $partido->id)->update(['estado' => 'finalizado', 'tipo_resultado' => 'deportivo', 'oficializado_at' => now()]);
         $local->eventos()->create(['plantilla_id' => $plantilla->id, 'tipo' => 'gol', 'minuto' => 10]);
         $c->update(['estado' => 'en_curso']);
@@ -175,7 +175,7 @@ foreach (['jugador', 'dorsal', 'alta_baja', 'cambio_dorsal', 'baja_evento', 'ret
         do {
             $q = $observador->prepare("SELECT DISTINCT r.trx_mysql_thread_id FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE b.trx_mysql_thread_id=? AND r.trx_state='LOCK WAIT'");
             $q->execute([$bloqueador]);
-            // INNODB_TRX puede conservar una instantánea breve de la carrera anterior.
+            // INNODB_TRX puede conservar una instantanea breve de la carrera anterior
             $esperas = array_values(array_intersect($esperadas, array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN))));
             if (count($esperas) === 2) {
                 break;
@@ -218,7 +218,7 @@ foreach (['jugador', 'dorsal', 'alta_baja', 'cambio_dorsal', 'baja_evento', 'ret
     $duplicadosDorsal = $activas->count() !== $activas->map(fn ($p) => $p->campeonato_equipo_id.':'.$p->dorsal)->unique()->count();
     $auditorias = DB::table('auditoria_cambios')->where('campeonato_id', $c->id)->count() - $auditoriasAntes;
     $exitos = count(array_filter($estados, fn ($s) => $s < 300));
-    // Calendario no genera auditoría propia; retiro sí. Los rechazos nunca auditan.
+    // Calendario no genera auditoria propia; retiro si. Los rechazos nunca auditan
     $auditoriaEsperada = $caso === 'retiro_calendario' && $estados[1] === 201 ? 0 : $exitos;
     $calendarioInvalido = $caso === 'retiro_calendario' && $c->partidos()->exists() && $c->inscripcionesEquipos()->where('estado', 'retirado')->exists();
     if ($conexiones !== $esperas || ! in_array($ordenados, $permitidos, true) || $duplicadosJugador || $duplicadosDorsal || $auditorias !== $auditoriaEsperada || $calendarioInvalido) {

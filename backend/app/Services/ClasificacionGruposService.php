@@ -8,6 +8,7 @@ use App\Models\Partido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Calcula y confirma las plazas que avanzan desde grupos
 class ClasificacionGruposService
 {
     private function ultimoRegistro(Fase $fase): ?AuditoriaCambio

@@ -1,14 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOutletContext, useParams } from 'react-router-dom'
 import EstadoVista from '../components/EstadoVista'
+import EquipoCard from '../components/EquipoCard'
+import { TarjetasJugadores } from './FichasPublicasPage'
 import arbitroService from '../services/arbitroService'
 import { mensajeError } from '../services/api'
 
+// Muestra los equipos y las plantillas que puede consultar el arbitro
 export default function EquiposArbitrajePage() {
   const { ligaId } = useParams()
   const { comprobarAcceso } = useOutletContext()
   const [resultado, setResultado] = useState(null)
   const [revision, setRevision] = useState(0)
+  const [seleccion, setSeleccion] = useState(null)
+  const encabezadoPlantilla = useRef(null)
+  const botonPlantilla = useRef(null)
+  const equipoSeleccionado = resultado?.equipos?.find((inscripcion) => inscripcion.id === seleccion)
 
   useEffect(() => {
     let vigente = true
@@ -27,8 +34,13 @@ export default function EquiposArbitrajePage() {
     }
   }, [ligaId, revision, comprobarAcceso])
 
+  useEffect(() => {
+    encabezadoPlantilla.current?.focus()
+  }, [equipoSeleccionado])
+
   function reintentar() {
     setResultado(null)
+    setSeleccion(null)
     setRevision((valor) => valor + 1)
   }
 
@@ -45,38 +57,48 @@ export default function EquiposArbitrajePage() {
         texto="Los equipos inscritos en este campeonato aparecerán aquí."
         reintentar={reintentar}
       />
-      <div className="grid gap-4">
-        {resultado?.equipos?.map(({ id, equipo, plantillas }) => (
-          <details key={id} className="rounded-2xl border border-borde bg-white shadow-sm">
-            <summary className="min-h-12 cursor-pointer rounded-2xl px-5 py-4 text-lg font-semibold break-words text-marca-oscuro hover:bg-green-50">
-              {equipo.nombre}
-            </summary>
-            {plantillas.length ? (
-              <ul className="divide-y divide-borde border-t border-borde px-5">
-                {plantillas.map(({ id, jugador, dorsal, posicion }) => (
-                  <li
-                    key={id}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3"
-                  >
-                    <strong className="break-words">
-                      {jugador.nombre} {jugador.apellido}
-                    </strong>
-                    <span className="text-sm text-gris">
-                      {[dorsal != null ? 'Dorsal ' + dorsal : '', posicion]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="border-t border-borde px-5 py-4 text-sm text-gris">
-                Este equipo no tiene jugadores inscritos actualmente.
-              </p>
-            )}
-          </details>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {resultado?.equipos?.map((inscripcion) => (
+          <EquipoCard
+            key={inscripcion.id}
+            inscripcion={inscripcion}
+            plantillaVisible={seleccion === inscripcion.id}
+            onVerJugadores={(id, boton) => {
+              botonPlantilla.current = boton
+              setSeleccion(id)
+            }}
+          />
         ))}
       </div>
+      {equipoSeleccionado && (
+        <section className="mt-8" aria-labelledby="plantilla-arbitral">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="plantilla-arbitral"
+              className="font-titulo text-2xl font-bold break-words text-marca-oscuro"
+              ref={encabezadoPlantilla}
+              tabIndex={-1}
+            >
+              Jugadores de {equipoSeleccionado.equipo.nombre}
+            </h2>
+            <button
+              type="button"
+              className="boton boton-borde"
+              onClick={() => {
+                setSeleccion(null)
+                botonPlantilla.current?.focus()
+              }}
+            >
+              Ocultar jugadores
+            </button>
+          </div>
+          {equipoSeleccionado.plantillas.length ? (
+            <TarjetasJugadores plantilla={equipoSeleccionado.plantillas} soloLectura />
+          ) : (
+            <p className="panel text-gris">Este equipo no tiene jugadores inscritos actualmente.</p>
+          )}
+        </section>
+      )}
     </section>
   )
 }

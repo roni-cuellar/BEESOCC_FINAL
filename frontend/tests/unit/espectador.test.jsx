@@ -8,7 +8,8 @@ import DetallePublicoPage, {
 import { FichaEquipo, FichaJugador } from '../../src/pages/FichasPublicasPage'
 import MenuEspectador from '../../src/components/visualizador/MenuEspectador'
 import { SalonFamaContenido } from '../../src/components/visualizador/SalonFama'
-import { ultimosResultados } from '../../src/utils/espectador'
+import EstadisticasPage from '../../src/pages/EstadisticasPage'
+import { pasoDeslizamiento, ultimosResultados } from '../../src/utils/espectador'
 
 const sesion = vi.hoisted(() => ({ usuario: { id: 1 }, verificado: true }))
 vi.mock('../../src/stores/useAuthStore', () => ({ default: () => sesion }))
@@ -28,6 +29,12 @@ const jugador = {
 }
 
 describe('espectador', () => {
+  it('solo navega con un gesto horizontal intencional en el carrusel', () => {
+    expect(pasoDeslizamiento(-65, 10)).toBe(1)
+    expect(pasoDeslizamiento(65, -10)).toBe(-1)
+    expect(pasoDeslizamiento(30, 0)).toBe(0)
+    expect(pasoDeslizamiento(-60, 90)).toBe(0)
+  })
   it('ofrece las tres secciones y el cambio de rol', () => {
     const html = render(<MenuEspectador ligaId="8" />)
     for (const ruta of [
@@ -115,6 +122,7 @@ describe('espectador', () => {
     const lider = { jugador_id: 9, nombre: 'Carlos', apellido: 'Pérez', total: 4 }
     const html = render(
       <SalonFamaContenido
+        ligaId={8}
         consultas={{
           goles: { datos: { resultados: [lider, lider] } },
           asistencias: { datos: { resultados: [] } },
@@ -132,6 +140,74 @@ describe('espectador', () => {
     expect(html).toContain('Todavía no hay registros')
     expect(html).toContain('3 puntos')
     expect(html).toContain('Todavía no hay partidos finalizados')
+    expect(html.match(/aria-roledescription="diapositiva"/g)).toHaveLength(4)
+    expect(html.match(/hidden="" class="salon-diapositiva"/g)).toHaveLength(3)
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1)
+  })
+
+  it('usa identidades por ID y envía ambos puestos al ranking correspondiente', () => {
+    const lider = { jugador_id: 9, nombre: 'Carlos', apellido: 'Pérez', total: 5 }
+    const segundo = { jugador_id: 11, nombre: 'Ana', apellido: 'Ruiz', total: 2 }
+    const html = render(
+      <SalonFamaContenido
+        ligaId={8}
+        consultas={{
+          goles: { datos: { resultados: [lider, { ...lider, jugador_id: '9' }, segundo] } },
+          asistencias: { datos: { resultados: [segundo, lider] } },
+          tabla: {},
+        }}
+        identidades={{
+          jugadores: [
+            { jugador_id: '9', foto: jugador.foto },
+            { jugador_id: 11, foto: 'javascript:alert(1)' },
+          ],
+          equipos: [{ id: 7, escudo: equipo.escudo }],
+        }}
+        podios={[
+          {
+            id: 1,
+            nombre: 'Grupo A',
+            equipos: [{ equipo_id: 7, nombre: 'Águilas', posicion: 1, PTS: 6 }],
+          },
+          {
+            id: 2,
+            nombre: 'Grupo B',
+            equipos: [{ equipo_id: 8, nombre: 'Leones', posicion: 2, PTS: 3 }],
+          },
+        ]}
+        consultaPartidos={{}}
+      />,
+    )
+    expect(html.match(/href="\/campeonatos\/8\/estadisticas\?tipo=goleadores"/g)).toHaveLength(2)
+    expect(html.match(/href="\/campeonatos\/8\/estadisticas\?tipo=asistencias"/g)).toHaveLength(2)
+    for (const texto of [
+      jugador.foto,
+      '>AR<',
+      'Segundo goleador',
+      'Segundo asistidor',
+      'Grupo A',
+      'Grupo B',
+      equipo.escudo,
+      'Puesto 1',
+      '6 puntos',
+    ])
+      expect(html).toContain(texto)
+    expect(html).not.toMatch(/javascript:|href="[^"]*\/jugadores\/|<ol/)
+  })
+
+  it.each([
+    ['asistencias', 'Asistencias'],
+    ['invalido', 'Goleadores'],
+    ['constructor', 'Goleadores'],
+  ])('selecciona el botón correcto de estadísticas públicas para %s', (tipo, titulo) => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter initialEntries={[`/campeonatos/8/estadisticas?tipo=${tipo}`]}>
+        <Routes>
+          <Route path="/campeonatos/:ligaId/estadisticas" element={<EstadisticasPage publica />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(html).toMatch(new RegExp(`aria-pressed="true"[^>]*>${titulo}</button>`))
   })
 
   it('ordena los tres últimos resultados y excluye encuentros sin finalizar', () => {

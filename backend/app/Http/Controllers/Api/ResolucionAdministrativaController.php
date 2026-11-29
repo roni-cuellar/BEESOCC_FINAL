@@ -9,6 +9,7 @@ use App\Services\ResolucionAdministrativaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
+// Atiende las solicitudes sobre resolucion administrativa
 class ResolucionAdministrativaController extends Controller
 {
     public function resultado(Request $request, Partido $partido, ResolucionAdministrativaService $servicio)

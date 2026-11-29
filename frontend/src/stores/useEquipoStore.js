@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import equipoService from '../services/equipoService.js'
 import { mensajeError } from '../services/api.js'
+// Conserva el catalogo de equipos en el cliente
 let solicitud = 0
 const useEquipoStore = create((set, get) => ({
   equipos: [],

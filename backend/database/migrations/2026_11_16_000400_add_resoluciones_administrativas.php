@@ -7,9 +7,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Agrega los datos de resolucion administrativa
     public function up(): void
     {
-        // No completar resoluciones antiguas cuya autoridad o motivo se desconocen.
+        // No completar resoluciones antiguas cuya autoridad o motivo se desconocen
         if (DB::table('partidos')->where('tipo_resultado', 'administrativo')->exists()) {
             throw new RuntimeException('Existen administrativos previos: revisar antes de migrar.');
         }

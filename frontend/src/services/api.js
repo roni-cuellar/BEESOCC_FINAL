@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-// Configuración de la API
+// Configuracion de la API
 const direccion = (import.meta.env?.VITE_API_URL || '/api').replace(/\/+$/, '')
 
 const api = axios.create({
@@ -91,7 +91,7 @@ export function mensajeError(error) {
   return 'No se pudo completar la operación.'
 }
 
-// Obtener la URL completa de las imágenes
+// Obtener la URL completa de las imagenes
 export function urlImagen(ruta) {
   if (!ruta || typeof ruta !== 'string') {
     return ''
@@ -99,7 +99,7 @@ export function urlImagen(ruta) {
 
   const texto = ruta.trim()
 
-  // Imágenes externas como Cloudinary
+  // Imagenes externas como Cloudinary
   if (/^https?:\/\//i.test(texto)) {
     return texto
   }
@@ -109,7 +109,7 @@ export function urlImagen(ruta) {
     return ''
   }
 
-  // Imágenes almacenadas en Laravel
+  // Imagenes almacenadas en Laravel
   const base = api.defaults.baseURL.startsWith('http') ? new URL(api.defaults.baseURL).origin : ''
 
   return base + (texto.startsWith('/') ? texto : '/storage/' + texto)

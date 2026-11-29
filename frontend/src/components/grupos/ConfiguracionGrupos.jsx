@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Boton, Campo } from '../ui'
 import { datosDistribucion, nombreInscripcion } from '../../utils/grupos'
 
+// Recoge las opciones para organizar los grupos
 export default function ConfiguracionGrupos({
   inscripciones,
   bloqueado,

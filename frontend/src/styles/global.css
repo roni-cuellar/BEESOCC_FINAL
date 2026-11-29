@@ -1,3 +1,4 @@
+/* Define estilos base y elementos comunes de la marca */
 :root {
   --verde: #16a34a;
   --verde-oscuro: #0f3d2e;
@@ -74,7 +75,7 @@ main {
   line-height: 1.7;
   color: var(--verde-oscuro);
 }
-/* El marco oculta solo el margen transparente; la imagen mantiene su proporción. */
+/* El marco oculta solo el margen transparente; la imagen mantiene su proporcion */
 .marca-logo {
   display: block;
   position: relative;
@@ -95,7 +96,7 @@ main {
 img {
   max-width: 100%;
 }
-/* La variante clara ya tiene su propio lienzo: no necesita el recorte del logo original. */
+/* La variante clara ya tiene su propio lienzo: no necesita el recorte del logo original */
 .marca-logo-claro {
   display: block;
   width: clamp(220px, 60vw, 264px);

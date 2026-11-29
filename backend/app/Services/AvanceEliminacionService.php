@@ -10,6 +10,7 @@ use App\Models\Partido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Traslada a los ganadores a las siguientes llaves
 class AvanceEliminacionService
 {
     private function bloquear(Llave $llave): Llave
@@ -39,6 +40,7 @@ class AvanceEliminacionService
             : ($llave->partidos()->where('tipo_resultado', 'administrativo')->exists() ? 'administrativo' : 'goles');
     }
 
+    // Guarda la tanda y avanza al ganador cuando la llave lo permite
     public function registrarPenales(Llave $llave, array $datos): Llave
     {
         return DB::transaction(function () use ($llave, $datos) {
@@ -78,6 +80,7 @@ class AvanceEliminacionService
         return $plazas;
     }
 
+    // Resuelve la llave a partir de los resultados oficiales y los penales disponibles
     public function ganador(Llave $llave, bool $usarPenales = true, bool $validarElegibilidad = true): ?int
     {
         $plazas = $this->plazas($llave, false);
@@ -169,6 +172,7 @@ class AvanceEliminacionService
         $this->actualizarEstados($llave->ronda->fase);
     }
 
+    // Lleva al ganador a las plazas que dependen de esta llave
     private function propagar(Llave $origen, string $motivo): void
     {
         foreach (LlavePlaza::where('origen_llave_id', $origen->id)->get() as $plaza) {
@@ -201,7 +205,7 @@ class AvanceEliminacionService
             $participante = $partido->participantes()->where('rol', $rol)->firstOrFail();
             $existente = $partido->participantes()->where('campeonato_equipo_id', $participanteNuevo->campeonato_equipo_id)->first();
             if ($existente && $existente->id !== $participante->id) {
-                // Intercambia roles sin borrar participantes ni violar la unicidad.
+                // Intercambia roles sin borrar participantes ni violar la unicidad
                 $otroRol = $existente->rol;
                 $participante->update(['rol' => 'temporal']);
                 $existente->update(['rol' => $rol]);
@@ -217,6 +221,7 @@ class AvanceEliminacionService
         $auditoria->registrar($destino->ronda->fase, 'llave', $destino->id, 'actualizar_plaza', $motivo, $antes, $auditoria->capturar($destino));
     }
 
+    // Revisa el efecto de una correccion sobre la llave
     public function revisarCorreccion(Partido $partido, string $motivo): void
     {
         if (! $partido->llave_id) {

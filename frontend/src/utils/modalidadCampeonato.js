@@ -1,4 +1,4 @@
-// Laravel admite texto libre; estas opciones son accesos rápidos, no un catálogo restrictivo.
+// Laravel admite texto libre; estas opciones son accesos rapidos, no un catalogo restrictivo
 export const modalidadesCampeonato = ['Fútbol 5', 'Fútbol 7', 'Fútbol 11']
 
 export function seleccionModalidad(valor) {

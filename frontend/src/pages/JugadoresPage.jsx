@@ -14,6 +14,7 @@ import Aviso from '../components/Aviso'
 import useConsultaPublica from '../hooks/useConsultaPublica'
 import { jugadoresDisponibles } from '../utils/inscripciones'
 
+// Gestiona los jugadores y su inscripcion en plantillas
 function InscripcionJugador({ equipoId, inscripciones, jugadores, onGuardar, onCancelar }) {
   const consultar = useCallback(async () => {
     const listas = await Promise.all(inscripciones.map(({ id }) => jugadorService.plantillas(id)))

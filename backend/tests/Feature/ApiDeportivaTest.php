@@ -98,7 +98,7 @@ class ApiDeportivaTest extends BackendTestCase
         $this->postJson($ruta, $datos + ['visitante_id' => $escenario['local']['id']])->assertUnprocessable();
         $this->postJson($ruta, $datos + ['visitante_id' => $ajeno['id']])->assertUnprocessable();
         $this->patchJson('/api/inscripciones-equipos/'.$escenario['visitante']['id'], ['estado' => 'retirado'])->assertConflict();
-        // Inscripción histórica inconsistente preparada solo para probar la defensa.
+        // Inscripcion historica inconsistente preparada solo para probar la defensa
         CampeonatoEquipo::whereKey($escenario['visitante']['id'])->update(['estado' => 'retirado']);
         $this->postJson($ruta, $datos + ['visitante_id' => $escenario['visitante']['id']])->assertUnprocessable();
         $this->assertDatabaseCount('partidos', 1);

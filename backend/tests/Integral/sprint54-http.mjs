@@ -1,4 +1,4 @@
-// HTTP de red real; las cookies y claves solo viven en memoria o en TEMP privado.
+// HTTP de red real; las cookies y claves solo viven en memoria o en TEMP privado
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { readFile, writeFile, access } from 'node:fs/promises'
@@ -24,7 +24,7 @@ try {
 }
 const pruebas = []
 function comprobar(nombre, r, esperado = 200) {
-  // No imprimir cuerpos que puedan contener información de sesión.
+  // No imprimir cuerpos que puedan contener informacion de sesion
   assert.equal(r.estado, esperado, `${nombre}: HTTP ${r.estado}, esperado ${esperado}; mensaje: ${r.datos?.message || ''}`)
   pruebas.push({ prueba: nombre, estado: esperado })
   return r.datos
@@ -225,7 +225,7 @@ try {
     assert.ok(tm.tabla.every(f => f.PJ === 2 && f.GF === 0 && f.PTS === 2))
     assert.equal((await clasificar(multiple)).candidatos.length, 2)
 
-    // Los tres primeros tienen 6 puntos, DG 3 y GF 6. Sus directos los separan.
+    // Los tres primeros tienen 6 puntos, DG 3 y GF 6. Sus directos los separan
     const mini = await escenario('Minitabla de tres', 4, 1, 2, (p, t) => {
       const l = t.ids.indexOf(p.participantes.find(x => x.rol === 'local').campeonato_equipo_id)
       const r = t.ids.indexOf(p.participantes.find(x => x.rol === 'visitante').campeonato_equipo_id)
@@ -233,7 +233,7 @@ try {
       const par = resultados[`${Math.min(l, r)}:${Math.max(l, r)}`]
       return l < r ? par : [...par].reverse()
     })
-    // La minitabla debe ordenar C, B y A sin partidos adicionales.
+    // La minitabla debe ordenar C, B y A sin partidos adicionales
     const cm = await clasificacion(mini)
     assert.equal(cm.lista_para_clasificar, true)
     assert.deepEqual(cm.tablas[0].tabla.slice(0, 3).map(f => [f.PTS, f.DG, f.GF]), [[6, 3, 6], [6, 3, 6], [6, 3, 6]])
@@ -333,7 +333,7 @@ try {
       if (generar) await clasificar(t)
       const v = generar ? envioCuadro(await vistaCuadro(t)) : { confirmacion: (await clasificacion(t)).confirmacion }
       const caso = generar ? 'generacion_correccion' : 'clasificacion_correccion'
-      // Árbitro y administración usan sesiones y procesos de servidor distintos.
+      // Arbitro y administracion usan sesiones y procesos de servidor distintos
       r = await carrera(caso, t, () => admin('POST', `/api/fases/${t.fase}/${generar ? 'generar-eliminacion' : 'clasificar-grupos'}`, v), () => arbitro('POST', `/api/correcciones/${c.id}/aplicar`, { operaciones: c.operaciones }, false, 8014))
       assert.equal(r.respuestas[1], 200)
       assert.ok([generar ? 201 : 200, 409].includes(r.respuestas[0]))

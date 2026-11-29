@@ -28,7 +28,7 @@ try {
         throw $error;
     }
 }
-// La misma cuenta tampoco puede autenticarse contra el servidor principal.
+// La misma cuenta tampoco puede autenticarse contra el servidor principal
 try {
     $conexion = config('database.connections.mysql');
     new PDO('mysql:host=127.0.0.1;port=3306;dbname=beesocc_v2;charset=utf8mb4', $conexion['username'], $conexion['password']);
@@ -67,7 +67,7 @@ if (DB::table('migrations')->count() !== 21 || DB::getSchemaBuilder()->hasTable(
 }
 $fixture = DB::transaction(function () {
     $usuarios = [];
-    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal.
+    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal
     $clave = hash_hmac('sha256', 'cierre63-login', config('app.key'));
     foreach (['admin' => 'Organizador ficticio Cierre 6.3', 'arbitro' => 'Árbitro ficticio Cierre 6.3', 'ajeno' => 'Ajeno ficticio Cierre 6.3'] as $rol => $nombre) {
         $usuarios[$rol] = User::create(['name' => $nombre, 'email' => $rol.'@cierre63.example.test', 'password' => $clave]);

@@ -19,6 +19,7 @@ import ResolucionAdministrativa from '../components/ResolucionAdministrativa'
 import useLigaStore from '../stores/useLigaStore'
 import { RelojArbitral, TitularesArbitrales } from '../components/PanelArbitral'
 
+// Reune los datos del partido y las acciones permitidas
 function PartidoDetallePage({ arbitral = false }) {
   const { partidoId } = useParams()
   return <DetallePartido key={partidoId} arbitral={arbitral} />

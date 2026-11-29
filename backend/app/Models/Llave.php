@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Representa los datos y relaciones de las llaves
 class Llave extends Model
 {
     protected $table = 'llaves';

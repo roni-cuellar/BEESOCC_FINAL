@@ -8,7 +8,7 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * Comprueba el caso basico
      */
     public function test_the_application_returns_a_successful_response(): void
     {

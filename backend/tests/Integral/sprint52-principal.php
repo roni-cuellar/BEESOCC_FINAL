@@ -1,6 +1,6 @@
 <?php
 
-// Solo lectura de la principal; las huellas privadas permanecen fuera de Git.
+// Solo lectura de la principal; las huellas privadas permanecen fuera de Git
 require __DIR__.'/sprint33-preflight.php';
 require __DIR__.'/sprint33-instantanea.php';
 $carpeta = str_replace('\\', '/', getenv('BEESOCC_INTEGRAL_DIR') ?: '');

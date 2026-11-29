@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Crea la estructura de campeonato equipos
     public function up(): void
     {
         Schema::create('campeonato_equipos', function (Blueprint $table) {
@@ -15,12 +16,12 @@ return new class extends Migration
             $table->string('estado', 20)->default('activo');
             $table->timestamps();
 
-            // Impide inscribir el mismo equipo dos veces en un campeonato.
+            // Impide inscribir el mismo equipo dos veces en un campeonato
             $table->unique(['campeonato_id', 'equipo_id']);
         });
     }
 
-    // Define cómo revertir esta migración.
+    // Define como revertir esta migracion
     public function down(): void
     {
         Schema::dropIfExists('campeonato_equipos');

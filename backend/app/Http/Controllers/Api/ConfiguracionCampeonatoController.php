@@ -14,8 +14,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
+// Atiende las solicitudes sobre configuracion campeonato
 class ConfiguracionCampeonatoController extends Controller
 {
+    // Consulta el detalle de configuracion del campeonato
     public function show(Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('view', $campeonato);
@@ -39,6 +41,7 @@ class ConfiguracionCampeonatoController extends Controller
         ]);
     }
 
+    // Guarda un registro de configuracion del campeonato
     public function store(Request $request, Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('update', $campeonato);
@@ -69,7 +72,7 @@ class ConfiguracionCampeonatoController extends Controller
 
         try {
             return DB::transaction(function () use ($datos, $campeonato) {
-                // Comparte el bloqueo utilizado durante la generación del calendario.
+                // Comparte el bloqueo utilizado durante la generacion del calendario
                 $campeonato = app(IntegridadCampeonatoService::class)->bloquear($campeonato->id, true);
 
                 if ($campeonato->configuracion()->exists()) {
@@ -94,6 +97,7 @@ class ConfiguracionCampeonatoController extends Controller
         }
     }
 
+    // Actualiza los datos de configuracion del campeonato
     public function update(Request $request, Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('update', $campeonato);
@@ -148,7 +152,7 @@ class ConfiguracionCampeonatoController extends Controller
 
     private function validarFechas(array $datos, ?ConfiguracionCampeonato $configuracion = null): void
     {
-        // Las fechas enviadas reemplazan las existentes, incluyendo los valores NULL.
+        // Las fechas enviadas reemplazan las existentes, incluyendo los valores NULL
         $valores = array_merge($configuracion ? $configuracion->getAttributes() : [], $datos);
 
         foreach (['inscripciones', 'transferencias'] as $periodo) {

@@ -6,11 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Crea la estructura de configuracion campeonato
     public function up(): void
     {
         Schema::create('configuracion_campeonato', function (Blueprint $table) {
             $table->id();
-            // Cada campeonato puede tener como máximo una configuración.
+            // Cada campeonato puede tener como maximo una configuracion
             $table->foreignId('campeonato_id')->unique()->constrained('campeonatos')->cascadeOnDelete();
             $table->unsignedTinyInteger('numero_vueltas')->default(1);
             $table->string('orden_desempate', 100)->default('puntos,diferencia_goles,goles_favor');
@@ -22,7 +23,7 @@ return new class extends Migration
         });
     }
 
-    // Define cómo revertir esta migración.
+    // Define como revertir esta migracion
     public function down(): void
     {
         Schema::dropIfExists('configuracion_campeonato');

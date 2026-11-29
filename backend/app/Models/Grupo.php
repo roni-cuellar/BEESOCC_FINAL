@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Representa los datos y relaciones de los grupos
 class Grupo extends Model
 {
     protected $table = 'grupos';

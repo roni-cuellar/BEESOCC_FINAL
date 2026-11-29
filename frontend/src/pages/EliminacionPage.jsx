@@ -14,6 +14,7 @@ import PenalesForm from '../components/PenalesForm'
 import { Boton, Campo } from '../components/ui'
 import '../styles/eliminacion.css'
 
+// Gestiona la configuracion y la consulta de las llaves
 export default function EliminacionPage({ arbitral = false }) {
   const { ligaId } = useParams()
   const [useCuadro] = useState(crearEliminacionStore)
@@ -74,13 +75,7 @@ export default function EliminacionPage({ arbitral = false }) {
             respaldo={<IlustracionModulo tipo="eliminacion" />}
           />
           <div className="min-w-0">
-            <p className="etiqueta">ELIMINACIÓN DIRECTA · CUADRO PRIVADO</p>
-            <h1>Fases y llaves</h1>
-            <p className="texto-suave">
-              {arbitral
-                ? 'Consulta el cuadro y certifica las tandas de penales.'
-                : 'Organiza la siembra y acompaña el camino al título.'}
-            </p>
+            <h1>Eliminación directa</h1>
           </div>
         </div>
         <Boton variante="secundario" disabled={bloqueado} onClick={() => recargar()}>

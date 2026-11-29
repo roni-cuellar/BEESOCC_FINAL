@@ -1,3 +1,5 @@
+// Agrupa las ayudas para consultar inscripciones
+// Excluye a los jugadores que ya tienen una inscripcion activa
 export function jugadoresDisponibles(jugadores, plantillas) {
   const inscritos = new Set(
     plantillas.filter((p) => !p.fecha_salida).map((p) => String(p.jugador_id)),

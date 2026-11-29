@@ -1,5 +1,6 @@
 import { esResultadoOficial, fechaExpediente } from '../utils/correcciones'
 
+// Presenta el resultado que cuenta para la competencia
 export default function ResultadoOficial({ partido }) {
   const oficial = esResultadoOficial(partido)
   return (

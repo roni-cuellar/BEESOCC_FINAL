@@ -20,6 +20,7 @@ import CrucesGrupos from '../components/grupos/CrucesGrupos'
 import '../styles/eliminacion.css'
 import '../styles/grupos.css'
 
+// Organiza los grupos, la clasificacion y los cruces
 const secciones = [
   ['grupos', 'Grupos y posiciones'],
   ['calendario', 'Calendario'],
@@ -122,15 +123,7 @@ function ContenidoGrupos({ ligaId, arbitral, seccionInicial }) {
             <IlustracionModulo tipo="grupos" />
           )}
           <div className="min-w-0">
-            <p className="etiqueta">BEESOCC · GRUPOS + ELIMINACIÓN</p>
-            <h1>
-              {seccionInicial === 'calendario' ? 'Calendario' : 'Cada grupo, un camino al título.'}
-            </h1>
-            <p>
-              {arbitral
-                ? 'Consulta posiciones y actas; certifica las tandas de los partidos que arbitras.'
-                : 'Organiza los grupos, resuelve las posiciones y acompaña a los clasificados.'}
-            </p>
+            <h1>{seccionInicial === 'calendario' ? 'Calendario' : 'Fase de grupos'}</h1>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -284,7 +277,7 @@ function ContenidoGrupos({ ligaId, arbitral, seccionInicial }) {
               {seccion === 'calendario' && (
                 <>
                   <section className="panel">
-                    <h2>Calendario regular de grupos</h2>
+                    {seccionInicial !== 'calendario' && <h2>Calendario</h2>}
                     <p className="nota">
                       Una vuelta por grupo. La programación, eventos, actas y correcciones se
                       gestionan desde cada partido.

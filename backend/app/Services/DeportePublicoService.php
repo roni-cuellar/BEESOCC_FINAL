@@ -6,6 +6,7 @@ use App\Models\Campeonato;
 use App\Models\CampeonatoEquipo;
 use App\Models\Fase;
 
+// Prepara la informacion deportiva para las consultas publicas
 class DeportePublicoService
 {
     private function equipo(CampeonatoEquipo $inscripcion, Campeonato $liga): array

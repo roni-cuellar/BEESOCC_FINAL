@@ -1,7 +1,7 @@
 import js from '@eslint/js'
 import globals from 'globals'
 
-// Prettier se ocupa del formato; ESLint y Oxlint comprueban el código.
+// Prettier se ocupa del formato; ESLint y Oxlint comprueban el codigo
 export default [
   { ignores: ['node_modules/**', 'dist/**', 'coverage/**', 'tests/browser/**'] },
   {

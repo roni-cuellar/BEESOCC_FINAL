@@ -9,6 +9,7 @@ use App\Services\FichaDeportivaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
+// Atiende las solicitudes sobre estadistica
 class EstadisticaController extends Controller
 {
     public function identidades(Campeonato $campeonato, FichaDeportivaService $fichas): JsonResponse

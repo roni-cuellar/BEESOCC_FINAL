@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
+// Organiza grupos, calendarios, desempates y clasificados
 class GrupoController extends Controller
 {
     public function desempates(Grupo $grupo): JsonResponse
@@ -23,6 +24,7 @@ class GrupoController extends Controller
         return response()->json(GrupoDesempate::where('grupo_id', $grupo->id)->with('partidos.participantes', 'llave')->get());
     }
 
+    // Muestra como se resolveria el empate del grupo
     public function previsualizarDesempate(Request $request, Grupo $grupo, DesempateGrupoService $servicio): JsonResponse
     {
         Gate::authorize('update', $grupo->fase);
@@ -31,6 +33,7 @@ class GrupoController extends Controller
         return response()->json($servicio->previsualizar($grupo, $datos['clave']));
     }
 
+    // Guarda la resolucion del empate del grupo
     public function generarDesempate(Request $request, Grupo $grupo, DesempateGrupoService $servicio): JsonResponse
     {
         Gate::authorize('update', $grupo->fase);

@@ -34,7 +34,7 @@ try {
     file_put_contents($prefijo.'-lista.json', json_encode(['lista' => true]));
     $limite = microtime(true) + 20;
     do {
-        // Identifica al bloqueador concreto; no depende del nombre en PROCESSLIST.
+        // Identifica al bloqueador concreto; no depende del nombre en PROCESSLIST
         $consulta = $observador->prepare('SELECT DISTINCT r.trx_mysql_thread_id FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_TRX r ON r.trx_id=w.requesting_trx_id JOIN information_schema.INNODB_TRX b ON b.trx_id=w.blocking_trx_id WHERE b.trx_mysql_thread_id=? AND r.trx_state=\'LOCK WAIT\'');
         $consulta->execute([$conexionBarrera]);
         $conexiones = array_map('intval', $consulta->fetchAll(PDO::FETCH_COLUMN));
@@ -47,7 +47,7 @@ try {
         if ($esperas === 2) {
             break;
         }
-        // Deja renovar la instantánea interna de metadatos entre observaciones.
+        // Deja renovar la instantanea interna de metadatos entre observaciones
         usleep(250000);
     } while (microtime(true) < $limite);
     if ($esperas !== 2) {
@@ -58,7 +58,7 @@ try {
 } catch (Throwable $error) {
     file_put_contents($prefijo.'-diagnostico.json', json_encode($diagnostico + ['error' => get_class($error)], JSON_PRETTY_PRINT));
     file_put_contents($prefijo.'-resultado.json', json_encode(['ok' => false, 'caso' => $caso, 'solicitudes_http_en_lock_wait' => $esperas, 'conexiones' => $conexiones]));
-    // Laravel puede renderizar una excepción CLI con código 0; se exige fallo explícito.
+    // Laravel puede renderizar una excepcion CLI con codigo 0; se exige fallo explicito
     fwrite(STDERR, 'La barrera no acreditó dos esperas InnoDB; detener.'.PHP_EOL);
     if (DB::transactionLevel() > 0) {
         DB::rollBack();

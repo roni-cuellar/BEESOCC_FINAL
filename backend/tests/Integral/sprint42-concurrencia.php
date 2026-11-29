@@ -42,7 +42,7 @@ try {
                 $proceso->setTimeout(35);
                 $proceso->start();
                 $procesos[] = $proceso;
-                // Esperar cada admisión permite ordenar el inicio antes de la corrección en el tercer caso.
+                // Esperar cada admision permite ordenar el inicio antes de la correccion en el tercer caso
                 $limite = microtime(true) + 15;
                 do {
                     if (is_file($prefijo.'-listo.json')) {
@@ -119,7 +119,7 @@ try {
     $fixture['operaciones_conflicto'] = [['accion' => 'eliminar', 'evento_id' => $local->eventos()->sole()->id],
         ['accion' => 'registrar', 'datos' => ['tipo' => 'gol', 'minuto' => 25, 'equipo_partido_id' => $visitante->id, 'plantilla_id' => $visitante->campeonatoEquipo->plantillas()->sole()->id]]];
     file_put_contents($carpeta.'/sprint42-carrera.json', json_encode($fixture));
-    // Comparar valores serializados, no la identidad de dos objetos Carbon equivalentes.
+    // Comparar valores serializados, no la identidad de dos objetos Carbon equivalentes
     $captura = json_encode(app(AuditoriaPartidoService::class)->capturar($otra), JSON_THROW_ON_ERROR);
     $auditorias = AuditoriaCambio::where('entidad_tipo', 'partido')->where('entidad_id', $otra->id)->count();
     $evidencias[] = carrera42('inicio_correccion', ['iniciar', 'corregir']);

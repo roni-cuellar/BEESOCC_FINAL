@@ -1,4 +1,4 @@
-// Peticiones HTTP reales al laboratorio del Sprint 2.3C. Nunca usa adaptadores simulados.
+// Peticiones HTTP reales al laboratorio del Sprint 2.3C. Nunca usa adaptadores simulados
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 
@@ -17,7 +17,7 @@ async function sesion(correo, conservar = false) {
     try {
       cookies = JSON.parse(await readFile(archivo, 'utf8'))
     } catch {
-      /* Primera ejecución de la sesión ficticia. */
+      /* Primera ejecucion de la sesion ficticia */
     }
   }
   async function pedir(metodo, ruta, datos, sinCsrf = false) {
@@ -121,7 +121,7 @@ if (fase === 'activo') {
     401,
   )
 } else if (fase === 'revocado') {
-  // Reutiliza la cookie creada mientras la asignación aún estaba vigente.
+  // Reutiliza la cookie creada mientras la asignacion aun estaba vigente
   comprobar('La sesión sigue autenticada tras revocar', await arbitro('GET', '/api/usuario'), 200)
   comprobar('Revocado no consulta', await arbitro('GET', '/api/partidos/1'), 403)
   comprobar('Revocado no registra', await arbitro('POST', '/api/partidos/1/eventos', datos), 403)

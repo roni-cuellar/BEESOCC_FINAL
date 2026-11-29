@@ -1,6 +1,6 @@
 import EncabezadoPagina from '../components/layout/EncabezadoPagina'
 import { useCallback, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import ligaService from '../services/ligaService'
 import publicoService from '../services/publicoService'
 import useConsultaPublica from '../hooks/useConsultaPublica'
@@ -11,6 +11,7 @@ import TablaDeportiva, {
 } from '../components/deportivo/TablaDeportiva'
 import { Boton } from '../components/ui'
 
+// Presenta los datos deportivos del campeonato
 const tipos = {
   goleadores: ['Goleadores', 'Goles'],
   asistencias: ['Asistencias', 'Asistencias'],
@@ -104,7 +105,25 @@ export function RankingDeportivo({ tipo, resultados, identidades, base }) {
 
 export default function EstadisticasPage({ publica = false }) {
   const { ligaId } = useParams()
-  const [tipo, setTipo] = useState('goleadores')
+  const [tipoPrivado, setTipoPrivado] = useState('goleadores')
+  const [parametros, setParametros] = useSearchParams()
+  const solicitado = parametros.get('tipo')
+  const tipo = publica
+    ? Object.hasOwn(tipos, solicitado)
+      ? solicitado
+      : 'goleadores'
+    : tipoPrivado
+  function seleccionarTipo(clave) {
+    if (!publica) {
+      setTipoPrivado(clave)
+      return
+    }
+    setParametros((actuales) => {
+      const siguientes = new URLSearchParams(actuales)
+      siguientes.set('tipo', clave)
+      return siguientes
+    })
+  }
   const servicio = publica ? publicoService : ligaService
   const consultar = useCallback(() => servicio.estadisticas(ligaId, tipo), [servicio, ligaId, tipo])
   const consultarIdentidades = useCallback(() => servicio.identidades(ligaId), [servicio, ligaId])
@@ -137,7 +156,7 @@ export default function EstadisticasPage({ publica = false }) {
             key={clave}
             variante={tipo === clave ? 'principal' : 'secundario'}
             aria-pressed={tipo === clave}
-            onClick={() => setTipo(clave)}
+            onClick={() => seleccionarTipo(clave)}
           >
             {titulo}
           </Boton>

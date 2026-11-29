@@ -6,6 +6,7 @@ use App\Models\CampeonatoEquipo;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
+// Comprueba los permisos sobre las inscripciones de equipos
 class CampeonatoEquipoPolicy
 {
     public function update(User $user, CampeonatoEquipo $inscripcion): bool

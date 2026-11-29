@@ -1,3 +1,4 @@
+// Comparte la presentacion de las tarjetas
 export default function Tarjeta({
   as: Elemento = 'section',
   sinRelleno = false,

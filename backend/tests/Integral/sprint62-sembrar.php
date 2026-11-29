@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
-// Un fallo CLI debe devolver error al orquestador, sin imprimir configuración privada.
+// Un fallo CLI debe devolver error al orquestador, sin imprimir configuracion privada
 set_exception_handler(function (Throwable $error) {
     fwrite(STDERR, 'Validación 6.2 fallida: '.get_class($error).PHP_EOL);
     exit(1);
@@ -35,7 +35,7 @@ try {
         throw $error;
     }
 }
-// La misma cuenta tampoco puede autenticarse contra el servidor principal.
+// La misma cuenta tampoco puede autenticarse contra el servidor principal
 try {
     $conexion = config('database.connections.mysql');
     new PDO('mysql:host=127.0.0.1;port=3306;dbname=beesocc_v2;charset=utf8mb4', $conexion['username'], $conexion['password']);
@@ -57,7 +57,7 @@ if (DB::getSchemaBuilder()->hasTable('personal_access_tokens')) {
 }
 $fixture = DB::transaction(function () {
     $usuarios = [];
-    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal.
+    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal
     $clave = hash_hmac('sha256', 'sprint62-login', config('app.key'));
     foreach (['admin' => 'Organizador ficticio 6.2', 'arbitro' => 'Árbitro ficticio 6.2', 'ajeno' => 'Ajeno ficticio 6.2'] as $rol => $nombre) {
         $usuarios[$rol] = User::create(['name' => $nombre, 'email' => $rol.'@sprint62.example.test', 'password' => $clave]);
@@ -71,7 +71,7 @@ $fixture = DB::transaction(function () {
 
     return ['usuarios' => array_map(fn ($u) => $u->only('id', 'email'), $usuarios), 'equipos' => $equipos];
 });
-// Histórico ficticio anterior a 000300, sin reescribir sus datos originales.
+// Historico ficticio anterior a 000300, sin reescribir sus datos originales
 $historico = DB::transaction(function () use ($fixture) {
     $c = Campeonato::create(['administrador_id' => $fixture['usuarios']['admin']['id'], 'nombre' => 'Histórico ficticio 2020', 'temporada' => '2020', 'formato' => 'todos_contra_todos', 'estado' => 'planificacion']);
     $e = $c->inscripcionesEquipos()->create(['equipo_id' => $fixture['equipos'][0]['equipo_id'], 'estado' => 'activo']);

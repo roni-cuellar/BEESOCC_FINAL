@@ -2,7 +2,7 @@
 
 use Symfony\Component\Process\Process;
 
-// Este ejecutor solo consulta y exporta la principal; nunca invoca Artisan.
+// Este ejecutor solo consulta y exporta la principal; nunca invoca Artisan
 require __DIR__.'/sprint33-preflight.php';
 require __DIR__.'/sprint33-instantanea.php';
 

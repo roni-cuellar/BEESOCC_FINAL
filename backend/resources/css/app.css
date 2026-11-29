@@ -1,3 +1,4 @@
+/* Registra los estilos base del cliente de Laravel */
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

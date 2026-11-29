@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use InvalidArgumentException;
 
+// Representa los datos y relaciones de el campeonato
 class Campeonato extends Model
 {
     public const FORMATO_TODOS_CONTRA_TODOS = 'todos_contra_todos';
@@ -37,7 +38,7 @@ class Campeonato extends Model
         return $this->hasMany(AsignacionArbitro::class);
     }
 
-    // Campos que se pueden asignar con create() o fill().
+    // Campos que se pueden asignar con create() o fill()
     protected $fillable = [
         'nombre',
         'logo',
@@ -58,19 +59,19 @@ class Campeonato extends Model
         });
     }
 
-    // El campeonato tiene como máximo una configuración.
+    // El campeonato tiene como maximo una configuracion
     public function configuracion(): HasOne
     {
         return $this->hasOne(ConfiguracionCampeonato::class);
     }
 
-    // El campeonato puede tener varias inscripciones de equipos.
+    // El campeonato puede tener varias inscripciones de equipos
     public function inscripcionesEquipos(): HasMany
     {
         return $this->hasMany(CampeonatoEquipo::class);
     }
 
-    // El campeonato puede tener varios partidos.
+    // El campeonato puede tener varios partidos
     public function partidos(): HasMany
     {
         return $this->hasMany(Partido::class);

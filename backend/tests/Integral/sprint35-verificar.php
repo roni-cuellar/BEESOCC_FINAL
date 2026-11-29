@@ -12,7 +12,7 @@ iniciarEntornoIntegral();
 $base = DB::connection()->getDatabaseName();
 $cuenta = DB::selectOne('SELECT CURRENT_USER() AS cuenta')->cuenta;
 $permisos = array_map(fn ($fila) => array_values((array) $fila)[0], DB::select('SHOW GRANTS'));
-// No guardar SHOW GRANTS: puede contener el hash privado de la contraseña.
+// No guardar SHOW GRANTS: puede contener el hash privado de la contrasena
 foreach ($permisos as $permiso) {
     if (! str_starts_with($permiso, 'GRANT USAGE ON *.*') && ! str_contains($permiso, 'ON `'.$base.'`.* TO')) {
         throw new RuntimeException('La cuenta tiene un permiso fuera del laboratorio.');

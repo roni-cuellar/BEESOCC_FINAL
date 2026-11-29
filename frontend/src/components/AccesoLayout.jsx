@@ -3,6 +3,7 @@ import logo from '../assets/branding/logo.png'
 import logoClaro from '../assets/branding/nuevos/logo-fondo-blanco.png'
 import ayuda from '../assets/branding/optimizadas/equipos.png'
 
+// Da a los formularios de acceso una estructura comun
 function AccesoLayout() {
   return (
     <div className="acceso-visual grid min-h-dvh bg-[#f4f7f5] lg:grid-cols-[1fr_1.1fr]">

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Representa los datos y relaciones de fase equipo
 class FaseEquipo extends Model
 {
     protected $table = 'fase_equipos';

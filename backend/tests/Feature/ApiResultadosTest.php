@@ -61,7 +61,7 @@ class ApiResultadosTest extends BackendTestCase
             }
         }
 
-        // Dato inconsistente preparado solo en la base aislada para probar la defensa.
+        // Dato inconsistente preparado solo en la base aislada para probar la defensa
         Partido::create(['campeonato_id' => $escenario['campeonato']['id'], 'jornada' => 9, 'estado' => 'finalizado']);
         $this->getJson($ruta)->assertConflict();
     }
@@ -90,7 +90,7 @@ class ApiResultadosTest extends BackendTestCase
         $ruta = '/api/campeonatos/'.$campeonato['id'].'/tabla-posiciones';
         $this->getJson($ruta)->assertOk()->assertJsonPath('tabla.0.equipo_id', $inscripciones[0]['equipo_id']);
         $this->patchJson($configuracion, ['orden_desempate' => 'puntos,goles_favor,diferencia_goles'])->assertConflict();
-        // Régimen histórico ficticio; la API impide modificarlo en curso.
+        // Regimen historico ficticio; la API impide modificarlo en curso
         ConfiguracionCampeonato::where('campeonato_id', $campeonato['id'])->update(['orden_desempate' => 'puntos,goles_favor,diferencia_goles']);
         $this->getJson($ruta)->assertOk()->assertJsonPath('tabla.0.equipo_id', $inscripciones[2]['equipo_id']);
     }
@@ -109,7 +109,7 @@ class ApiResultadosTest extends BackendTestCase
         }
         $this->solicitudArbitral('patch', '/api/partidos/'.$partido['id'], ['estado' => 'finalizado'])->assertOk();
         $this->patchJson('/api/plantillas/'.$escenario['plantillaLocal']['id'], ['fecha_salida' => '2026-02-01'])->assertConflict();
-        // Transferencia histórica ficticia para comprobar las estadísticas.
+        // Transferencia historica ficticia para comprobar las estadisticas
         Plantilla::whereKey($escenario['plantillaLocal']['id'])->update(['fecha_salida' => '2026-02-01']);
         $traslado = $this->plantilla($escenario['visitante']['id'], $escenario['plantillaLocal']['jugador_id'], 11);
         $segundo = $this->partido($escenario['campeonato']['id'], $escenario['local']['id'], $escenario['visitante']['id'], 2);
@@ -143,7 +143,7 @@ class ApiResultadosTest extends BackendTestCase
         $this->evento($partido, $this->participante($partido, 'local'), $escenario['plantillaLocal']['id']);
         $this->patchJson('/api/partidos/'.$partido['id'], ['estado' => 'cancelado'])->assertOk();
         $programado = $this->partido($escenario['campeonato']['id'], $escenario['local']['id'], $escenario['visitante']['id']);
-        // Simula un evento legado que no debería contarse por el estado del partido.
+        // Simula un evento legado que no deberia contarse por el estado del partido
         EventoEstadistico::create(['equipo_partido_id' => $this->participante($programado, 'local'),
             'plantilla_id' => $escenario['plantillaLocal']['id'], 'tipo' => 'gol', 'minuto' => 1]);
         $otro = $this->escenario();

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Vincula equipos y jugadores con su administrador
     public function up(): void
     {
         foreach (['equipos', 'jugadores'] as $tabla) {

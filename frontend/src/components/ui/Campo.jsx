@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-// Campo compartido para input, select y textarea; conserva las validaciones nativas.
+// Campo compartido para input, select y textarea; conserva las validaciones nativas
 export default function Campo({
   as: Control = 'input',
   etiqueta,

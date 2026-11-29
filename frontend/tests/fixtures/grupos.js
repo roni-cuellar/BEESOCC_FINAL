@@ -1,4 +1,4 @@
-// Respuestas ficticias fijas para pruebas de presentación; no son reglas deportivas.
+// Respuestas ficticias fijas para pruebas de presentacion; no son reglas deportivas
 export function escenarioGrupos(etapa = 'clasificados') {
   const firma = 'a'.repeat(64)
   const liga = {

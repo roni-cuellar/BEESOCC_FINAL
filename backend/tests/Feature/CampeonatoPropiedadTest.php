@@ -106,7 +106,7 @@ class CampeonatoPropiedadTest extends BackendTestCase
 
     public function test_migracion_conserva_un_campeonato_preexistente(): void
     {
-        // Simula el esquema anterior en otra conexión exclusivamente en memoria.
+        // Simula el esquema anterior en otra conexion exclusivamente en memoria
         config(['database.connections.legado' => ['driver' => 'sqlite', 'database' => ':memory:', 'foreign_key_constraints' => true]]);
         $anterior = DB::getDefaultConnection();
         try {

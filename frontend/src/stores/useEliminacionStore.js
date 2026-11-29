@@ -6,6 +6,7 @@ import arbitroService from '../services/arbitroService'
 import partidoService from '../services/partidoService'
 import { mensajeError } from '../services/api'
 
+// Conserva los datos y estados de carga de la eliminacion
 const inicial = {
   fases: [],
   fase: null,
@@ -23,7 +24,7 @@ const inicial = {
   envio: null,
 }
 
-// Una instancia por pantalla evita conservar datos privados de otro campeonato.
+// Una instancia por pantalla evita conservar datos privados de otro campeonato
 export function crearEliminacionStore() {
   let version = 0
   let pendiente = false

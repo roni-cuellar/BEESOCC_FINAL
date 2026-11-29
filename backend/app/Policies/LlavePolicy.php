@@ -6,6 +6,7 @@ use App\Models\Llave;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
+// Comprueba los permisos sobre las llaves
 class LlavePolicy
 {
     public function avanzar(User $user, Llave $llave): bool

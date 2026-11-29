@@ -1,4 +1,4 @@
-// HTTP real: cookies y CSRF de Sanctum; el servidor verifica el aislamiento en cada petición.
+// HTTP real: cookies y CSRF de Sanctum; el servidor verifica el aislamiento en cada peticion
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 const contrasena = process.env.BEESOCC_INTEGRAL_PASSWORD
@@ -19,7 +19,7 @@ function comprobar(nombre, respuesta, estado) {
 async function sesion(rol, correo) {
   const archivo = carpeta + '/sprint35-cookie-' + rol + '.json'
   let cookies = {}
-  try { cookies = JSON.parse(await readFile(archivo, 'utf8')) } catch { /* Sesión nueva del laboratorio. */ }
+  try { cookies = JSON.parse(await readFile(archivo, 'utf8')) } catch { /* Sesion nueva del laboratorio */ }
   async function pedir(metodo, ruta, datos, sinCsrf = false) {
     const headers = { Accept: 'application/json', Origin: 'http://beesocc23c-arbitro.localhost:5175', Cookie: Object.entries(cookies).map(([k,v]) => k + '=' + v).join('; ') }
     if (datos) headers['Content-Type'] = 'application/json'

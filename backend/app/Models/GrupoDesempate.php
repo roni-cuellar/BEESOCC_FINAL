@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Representa los datos y relaciones de grupo desempate
 class GrupoDesempate extends Model
 {
     protected $table = 'grupo_desempates';

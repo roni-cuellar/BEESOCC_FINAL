@@ -8,9 +8,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Agrega el codigo de liga para la busqueda publica
     public function up(): void
     {
-        // MariaDB confirma cada cambio de esquema. Se puede reanudar sin cambiar códigos asignados.
+        // MariaDB confirma cada cambio de esquema. Se puede reanudar sin cambiar codigos asignados
         if (! Schema::hasColumn('campeonatos', 'codigo_liga')) {
             Schema::table('campeonatos', function (Blueprint $table) {
                 $table->string('codigo_liga', CodigoLiga::LONGITUD)->nullable();

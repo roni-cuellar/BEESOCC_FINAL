@@ -9,6 +9,7 @@ use App\Models\Partido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Prepara y resuelve los desempates de grupos
 class DesempateGrupoService
 {
     public function resolver(Grupo $grupo, array $filas, int $posicion, string $contexto, bool $completa): array
@@ -55,7 +56,7 @@ class DesempateGrupoService
             if ($oficiales && count($pares) === intdiv(count($ids) * (count($ids) - 1), 2)) {
                 if ($caso->llave_id) {
                     if ($caso->llave->estado === 'resuelta') {
-                        // Consulta de una fase pasada; avanzar una llave siempre valida elegibilidad actual.
+                        // Consulta de una fase pasada; avanzar una llave siempre valida elegibilidad actual
                         $fasePasada = Fase::where('fase_origen_id', $grupo->fase_id)->exists();
                         $ganador = app(AvanceEliminacionService::class)->ganador($caso->llave, true, ! $fasePasada);
                         abort_unless($ganador === $caso->llave->ganador_fase_equipo_id, 409, 'La resolución del desempate cambió.');

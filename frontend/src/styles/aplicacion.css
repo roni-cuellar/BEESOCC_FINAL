@@ -1,3 +1,4 @@
+/* Define los estilos compartidos por las vistas de la aplicacion */
 .panel {
   background: white;
   border: 1px solid var(--borde);
@@ -784,34 +785,111 @@ button.boton {
   color: var(--verde-oscuro);
   text-decoration: underline;
 }
+.salon-visor {
+  touch-action: pan-y pinch-zoom;
+}
+.salon-diapositiva:not([hidden]) {
+  animation: salon-entrada 180ms ease-out;
+}
+@keyframes salon-entrada {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .salon-diapositiva:not([hidden]) { animation: none; }
+}
+.salon-ranking {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 1.25rem);
+  border: 1px solid var(--borde, #e5e7eb);
+  border-radius: 1rem;
+  text-decoration: none;
+  transition: box-shadow 150ms;
+}
+.salon-ranking:hover {
+  box-shadow: 0 4px 14px #0f3d2e28;
+}
+.salon-ranking:focus-visible,
+.salon-visor:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 3px;
+}
+.salon-ranking .imagen-entidad {
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+.salon-lider {
+  min-height: 8rem;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  background: #0f3d2e;
+  color: #fff;
+}
+.salon-lider h4 {
+  font-size: clamp(1rem, 4vw, 1.75rem);
+}
+.salon-lider .imagen-entidad {
+  width: clamp(3rem, 15vw, 7rem);
+  height: clamp(3rem, 15vw, 7rem);
+}
+.salon-segundo {
+  min-height: 4.75rem;
+  padding: 0.75rem;
+  background: #f5f7f6;
+  color: #111827;
+}
 .partido-equipos {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 13px;
-  margin-block: 25px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(0.35rem, 2vw, 0.8rem);
+  margin-block: 1.25rem;
+}
+.partido-equipo {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  min-width: 0;
+}
+.partido-equipo .imagen-entidad {
+  width: clamp(2.25rem, 9vw, 3.25rem);
+  height: clamp(2.25rem, 9vw, 3.25rem);
 }
 .partido-equipos strong {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.partido-equipos strong:last-child {
-  text-align: right;
-}
 .partido-marcador {
-  font-size: 25px;
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  line-height: clamp(2.25rem, 9vw, 3.25rem);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: var(--verde-oscuro);
   white-space: nowrap;
 }
 .partido-card {
-  padding: 22px;
+  min-width: 0;
+  padding: clamp(0.75rem, 3vw, 1.375rem);
 }
-.partido-card .texto-suave {
-  font-size: 11px;
+.partido-card .partido-accion,
+.partido-detalles > summary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
 }
-.partido-card .enlace-texto {
-  margin-top: 20px;
+.partido-detalles > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.partido-detalles > summary::-webkit-details-marker {
+  display: none;
+}
+.partido-detalles[open] > :not(summary) {
+  margin-top: 0.75rem;
 }
 .tabla-contenedor {
   overflow-x: auto;
@@ -1257,7 +1335,7 @@ tr:last-child td {
   }
 }
 
-/* Acceso centrado, sin navegación pública. */
+/* Acceso centrado, sin navegacion publica */
 .acceso-layout {
   display: grid;
   place-items: center;
@@ -1333,7 +1411,7 @@ tr:last-child td {
 .acceso-volver:hover {
   color: var(--verde-oscuro);
 }
-/* Aplicación: cabecera propia, sin navegación ni pie públicos. */
+/* Aplicacion: cabecera propia, sin navegacion ni pie publicos */
 .aplicacion-layout {
   min-height: 100dvh;
   background: #f5f7f6;
@@ -1344,7 +1422,7 @@ tr:last-child td {
   width: min(1240px, calc(100% - 64px));
 }
 
-/* Expedientes privados: el marcador siempre procede de Laravel. */
+/* Expedientes privados: el marcador siempre procede de Laravel */
 .resultado-oficial {
   display: flex;
   flex-wrap: wrap;
@@ -1616,7 +1694,7 @@ tr:last-child td {
   }
 }
 
-/* Sprint 6.6C: superficies y jerarquía compartidas, sin cambiar los contratos. */
+/* Sprint 6.6C: superficies y jerarquia compartidas, sin cambiar los contratos */
 .encabezado-modulo {
   padding-bottom: 22px;
   border-bottom: 1px solid #dfe8e2;

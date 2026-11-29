@@ -1,3 +1,4 @@
+/* Adapta las tablas deportivas al espacio disponible */
 .tabla-deportiva {
   max-width: 100%;
   min-width: 0;
@@ -130,4 +131,56 @@ a.identidad-deportiva:hover {
   display: block;
   color: #0f3d2e;
   font-size: 0.7rem;
+}
+
+.tabla-deportiva-adaptable {
+  container-type: inline-size;
+  overflow: visible;
+}
+.tabla-deportiva-adaptable table {
+  width: 100%;
+  table-layout: fixed;
+}
+.tabla-deportiva-adaptable thead th:not(:nth-child(2)) {
+  width: 7%;
+}
+.tabla-deportiva-adaptable :is(th, td) {
+  padding-inline: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tabla-deportiva-adaptable .identidad-deportiva {
+  min-width: 0;
+}
+.deportivo-etiqueta-movil {
+  display: none;
+}
+@container (max-width: 37rem) {
+  .tabla-deportiva-adaptable :is(table, tbody) {
+    display: block;
+  }
+  .tabla-deportiva-adaptable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .tabla-deportiva-adaptable tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.5rem;
+  }
+  .tabla-deportiva-adaptable tbody th {
+    grid-column: span 3;
+  }
+  .tabla-deportiva-adaptable tbody tr > * {
+    border: 0;
+  }
+  .tabla-deportiva-adaptable .deportivo-etiqueta-movil {
+    display: block;
+    font-size: 0.7rem;
+    color: #4b5563;
+  }
 }

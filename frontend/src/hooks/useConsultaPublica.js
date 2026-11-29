@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { mensajeError } from '../services/api'
 
+// Controla la carga y los errores de una consulta publica
 export default function useConsultaPublica(consultar, clave) {
   const [revision, setRevision] = useState(0)
   const [resultado, setResultado] = useState(null)

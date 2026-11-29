@@ -13,8 +13,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Gestiona la inscripcion de jugadores y conserva su historial
 class PlantillaController extends Controller
 {
+    // Lista los registros de plantillas
     public function index(CampeonatoEquipo $campeonatoEquipo): JsonResponse
     {
         Gate::authorize('update', $campeonatoEquipo);
@@ -24,6 +26,7 @@ class PlantillaController extends Controller
         return response()->json($plantillas);
     }
 
+    // Guarda un registro de plantillas
     public function store(Request $request, CampeonatoEquipo $campeonatoEquipo): JsonResponse
     {
         Gate::authorize('update', $campeonatoEquipo);
@@ -58,7 +61,7 @@ class PlantillaController extends Controller
                     return response()->json(['message' => 'Solo se pueden inscribir jugadores en un equipo activo.'], 409);
                 }
 
-                // Busca al jugador en todos los equipos del mismo campeonato.
+                // Busca al jugador en todos los equipos del mismo campeonato
                 $jugadorInscrito = Plantilla::where('jugador_id', $datos['jugador_id'])
                     ->whereNull('fecha_salida')
                     ->whereHas('campeonatoEquipo', function ($consulta) use ($campeonatoEquipo) {
@@ -97,6 +100,7 @@ class PlantillaController extends Controller
         }
     }
 
+    // Consulta el detalle de plantillas
     public function show(Plantilla $plantilla): JsonResponse
     {
         Gate::authorize('update', $plantilla);
@@ -104,6 +108,7 @@ class PlantillaController extends Controller
         return response()->json($plantilla->load(['jugador', 'campeonatoEquipo.equipo']));
     }
 
+    // Actualiza los datos de plantillas
     public function update(Request $request, Plantilla $plantilla): JsonResponse
     {
         Gate::authorize('update', $plantilla);
@@ -147,7 +152,7 @@ class PlantillaController extends Controller
                 }
 
                 $antes = $plantilla->attributesToArray();
-                // Solo estos campos validados pueden cambiar; la inscripción anterior permanece.
+                // Solo estos campos validados pueden cambiar; la inscripcion anterior permanece
                 $plantilla->update($datos);
                 $integridad->auditar($campeonato, 'plantilla', $plantilla->id, 'actualizar_plantilla', $antes, $plantilla->attributesToArray());
 
@@ -162,6 +167,7 @@ class PlantillaController extends Controller
         }
     }
 
+    // Elimina o retira el registro de plantillas
     public function destroy(Plantilla $plantilla): JsonResponse
     {
         Gate::authorize('delete', $plantilla);
@@ -180,7 +186,7 @@ class PlantillaController extends Controller
                     return response()->json(['message' => 'No se puede eliminar una inscripción cerrada porque forma parte del historial del jugador.'], 409);
                 }
 
-                // Solo permite corregir una inscripción activa hecha por error y sin eventos.
+                // Solo permite corregir una inscripcion activa hecha por error y sin eventos
                 $integridad->auditar($campeonato, 'plantilla', $plantilla->id, 'eliminar_plantilla', $plantilla->attributesToArray(), []);
                 $plantilla->delete();
 

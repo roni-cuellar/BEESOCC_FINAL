@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 
+// Configura los recursos y complementos de Vite
 export default defineConfig({
     plugins: [
         laravel({

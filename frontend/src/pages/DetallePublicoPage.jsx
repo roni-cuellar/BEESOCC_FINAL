@@ -13,6 +13,7 @@ import SalonFama from '../components/visualizador/SalonFama'
 import { Boton, Tarjeta } from '../components/ui'
 import { campeonEnCuadro } from '../utils/eliminacion'
 
+// Organiza la consulta publica y verifica que la liga siga publicada
 const formatos = {
   todos_contra_todos: 'Todos contra todos',
   eliminacion_directa: 'Eliminación directa',
@@ -121,7 +122,7 @@ export default function DetallePublicoPage() {
     ])
     return { liga, deporte }
   }, [ligaId])
-  // Se verifica la publicación al cambiar de sección o abrir una ficha.
+  // Se verifica la publicacion al cambiar de seccion o abrir una ficha
   const { datos, cargando, error, estadoError, reintentar } = useConsultaPublica(
     consultar,
     pathname,

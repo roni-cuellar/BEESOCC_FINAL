@@ -2,7 +2,7 @@
 
 use Symfony\Component\Process\Process;
 
-// La conexión principal se usa exclusivamente para lectura y exportación.
+// La conexion principal se usa exclusivamente para lectura y exportacion
 require __DIR__.'/sprint33-preflight.php';
 require __DIR__.'/sprint33-instantanea.php';
 $entorno = getenv('BEESOCC_INTEGRAL_CONFIG');

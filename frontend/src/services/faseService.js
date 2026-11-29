@@ -1,6 +1,6 @@
 import api from './api.js'
 
-// Comparte cookies Sanctum y CSRF con los demás servicios privados.
+// Comparte cookies Sanctum y CSRF con los demas servicios privados
 const faseService = {
   listar: async (id) => (await api.get('/campeonatos/' + id + '/fases')).data,
   crear: async (id, nombre) =>

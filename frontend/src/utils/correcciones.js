@@ -1,8 +1,9 @@
+// Agrupa reglas de presentacion para las correcciones deportivas
 export function esResultadoOficial(partido) {
   return partido.estado === 'finalizado' && Boolean(partido.oficializado_at)
 }
 
-// Estos controles orientan la interfaz; Laravel vuelve a autorizar cada operación.
+// Estos controles orientan la interfaz; Laravel vuelve a autorizar cada operacion
 export function permisosCorreccion(partido, correccion, arbitral, usuarioId) {
   const deportivo = esResultadoOficial(partido) && partido.tipo_resultado === 'deportivo'
   return {

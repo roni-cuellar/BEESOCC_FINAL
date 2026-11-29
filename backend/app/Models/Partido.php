@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Representa los datos y relaciones de los partidos
 class Partido extends Model
 {
     public function esOficial(): bool
@@ -21,7 +22,7 @@ class Partido extends Model
 
     protected $hidden = ['duracion_minutos', 'reloj_segundos', 'reloj_desde', 'titulares', 'version_panel'];
 
-    // Campos permitidos para asignación masiva.
+    // Campos permitidos para asignacion masiva
     protected $fillable = [
         'campeonato_id',
         'fecha_hora',
@@ -43,13 +44,13 @@ class Partido extends Model
         ];
     }
 
-    // El partido pertenece a un campeonato.
+    // El partido pertenece a un campeonato
     public function campeonato(): BelongsTo
     {
         return $this->belongsTo(Campeonato::class);
     }
 
-    // Equipos que participan en el partido.
+    // Equipos que participan en el partido
     public function participantes(): HasMany
     {
         return $this->hasMany(EquipoPartido::class);

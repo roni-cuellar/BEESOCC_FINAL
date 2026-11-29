@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 if (DB::selectOne('SELECT COUNT(*) AS cantidad FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()')->cantidad !== 0) {
     throw new RuntimeException('Detenido: la base nueva ya contiene tablas.');
 }
-// La cuenta de ejecución debe carecer incluso de lectura sobre la principal.
+// La cuenta de ejecucion debe carecer incluso de lectura sobre la principal
 try {
     DB::select('SELECT id FROM beesocc_v2.users LIMIT 1');
     throw new RuntimeException('Detenido: la cuenta puede acceder a la principal.');

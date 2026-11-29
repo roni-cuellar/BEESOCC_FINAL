@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Campeonato;
 use App\Models\User;
 
+// Comprueba los permisos sobre el campeonato
 class CampeonatoPolicy
 {
     public function viewAny(User $user): bool

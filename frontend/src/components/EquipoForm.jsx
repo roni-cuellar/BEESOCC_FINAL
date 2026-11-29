@@ -3,6 +3,7 @@ import Aviso from './Aviso'
 import ImagenCatalogoForm from './ImagenCatalogoForm'
 import { mensajeError } from '../services/api'
 
+// Recoge los datos y el escudo del equipo
 function EquipoForm({ equipo, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState({
     nombre: equipo?.nombre || '',

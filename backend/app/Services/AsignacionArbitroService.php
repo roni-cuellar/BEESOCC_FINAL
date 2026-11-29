@@ -10,11 +10,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
+// Cambia las asignaciones de arbitro y conserva el historial
 class AsignacionArbitroService
 {
     private function bloquear(Campeonato $campeonato, User $actor): Campeonato
     {
-        // Bloquear el padre también serializa la primera asignación, cuando aún no hay filas hijas.
+        // Bloquear el padre tambien serializa la primera asignacion, cuando aun no hay filas hijas
         $campeonato = app(IntegridadCampeonatoService::class)->bloquear($campeonato->id);
         Gate::forUser($actor)->authorize('gestionarArbitros', $campeonato);
 
@@ -59,7 +60,7 @@ class AsignacionArbitroService
                 abort_if((int) $anterior->usuario_id === (int) $arbitro->id, 409, 'El usuario indicado ya es el árbitro activo.');
                 $anterior->update(['fecha_fin' => now(), 'motivo_revocacion' => $motivo]);
 
-                // Si crear falla, la transacción conserva la asignación anterior activa.
+                // Si crear falla, la transaccion conserva la asignacion anterior activa
                 return $this->crear($campeonato, $actor, $arbitro);
             }, 3);
         } catch (UniqueConstraintViolationException $e) {

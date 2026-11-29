@@ -1,6 +1,6 @@
 <?php
 
-// Ensayo de servicios y transacciones reales; no sustituye pruebas HTTP o de navegador.
+// Ensayo de servicios y transacciones reales; no sustituye pruebas HTTP o de navegador
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 require __DIR__.'/entorno.php';
 iniciarEntornoIntegral();

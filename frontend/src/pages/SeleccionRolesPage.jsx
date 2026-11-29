@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import IlustracionModulo from '../components/IlustracionModulo'
 import { Boton } from '../components/ui'
 
+// Permite elegir el area de trabajo
 const roles = [
   {
     titulo: 'Administrador',

@@ -6,6 +6,7 @@ import ayudaEquipos from '../assets/branding/optimizadas/equipos.png'
 import ayudaCalendario from '../assets/branding/optimizadas/partidos.png'
 import ayudaEstadisticas from '../assets/branding/optimizadas/estadisticas.png'
 
+// Presenta la aplicacion a los visitantes
 const caracteristicas = [
   {
     numero: '01',

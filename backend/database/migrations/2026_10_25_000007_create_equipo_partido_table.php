@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Crea la estructura de equipo partido
     public function up(): void
     {
         Schema::create('equipo_partido', function (Blueprint $table) {
@@ -15,13 +16,13 @@ return new class extends Migration
             $table->string('rol', 20);
             $table->timestamps();
 
-            // Evita repetir un rol o un equipo dentro del mismo partido.
+            // Evita repetir un rol o un equipo dentro del mismo partido
             $table->unique(['partido_id', 'rol']);
             $table->unique(['partido_id', 'campeonato_equipo_id']);
         });
     }
 
-    // Define cómo revertir esta migración.
+    // Define como revertir esta migracion
     public function down(): void
     {
         Schema::dropIfExists('equipo_partido');

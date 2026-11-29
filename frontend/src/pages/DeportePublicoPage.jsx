@@ -11,6 +11,7 @@ import { campeonEnCuadro } from '../utils/eliminacion'
 import '../styles/grupos.css'
 import '../styles/eliminacion.css'
 
+// Presenta la informacion deportiva de un campeonato publicado
 export function CuadrosPublicos({ fases, campeon, mostrarFinal = true }) {
   const cuadros = fases.filter((f) => f.tipo === 'eliminacion')
   if (!cuadros.length)
@@ -23,7 +24,9 @@ export function CuadrosPublicos({ fases, campeon, mostrarFinal = true }) {
     )
   return cuadros.map((fase) => (
     <section key={fase.id} className="mb-8">
-      <h2 className="mb-5 font-titulo text-2xl font-bold text-oscuro">{fase.nombre}</h2>
+      {(cuadros.length > 1 || !mostrarFinal || !fase.rondas.length) && (
+        <h2 className="mb-5 font-titulo text-2xl font-bold text-oscuro">{fase.nombre}</h2>
+      )}
       {!fase.rondas.length ? (
         <p className="nota">Enfrentamientos por confirmar.</p>
       ) : (
@@ -57,7 +60,7 @@ export function GruposPublicos({ fases, partidos, vista, onVista, ligaId }) {
     )
   return grupos.map((fase) => (
     <section key={fase.id} className="mb-8">
-      <h2 className="mb-5 font-titulo text-2xl font-bold text-oscuro">{fase.nombre}</h2>
+      <h2 className="mb-5 font-titulo text-2xl font-bold text-oscuro">Fase de grupos</h2>
       <TablasGrupos
         fase={fase}
         tablas={vista === 'oficial' ? fase.tablas_oficiales : fase.tablas_provisionales}
@@ -140,14 +143,14 @@ export default function DeportePublicoPage() {
               href="#clasificacion-grupos"
               className="inline-flex min-h-11 items-center rounded-lg border border-borde bg-white px-3 hover:bg-green-50"
             >
-              Clasificación de grupos
+              Fase de grupos
             </a>
           )}
           <a
             href="#cuadro-publico"
             className="inline-flex min-h-11 items-center rounded-lg border border-borde bg-white px-3 hover:bg-green-50"
           >
-            Cuadro eliminatorio
+            Camino al título
           </a>
           {faseCampeon && (
             <a

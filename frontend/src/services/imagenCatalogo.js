@@ -1,5 +1,6 @@
 import api from './api.js'
 
+// Prepara las solicitudes que incluyen cambios de imagen
 export function validarArchivoImagen(archivo) {
   return archivo &&
     (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) ||
@@ -18,7 +19,7 @@ export async function guardarCatalogo(ruta, datos, campo, editar = false) {
       formulario.append(clave, texto)
     })
     formulario.append(campo, archivo)
-    // PHP procesa los archivos multipart mediante POST; Laravel resuelve PATCH.
+    // PHP procesa los archivos multipart mediante POST; Laravel resuelve PATCH
     if (editar) formulario.append('_method', 'PATCH')
     return (await api.post(ruta, formulario)).data
   }

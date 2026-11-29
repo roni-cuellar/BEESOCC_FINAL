@@ -6,6 +6,7 @@ import { mensajeError } from '../services/api'
 import { nombreParticipante } from '../utils/partidos'
 import { segundosDelReloj, tiempoVisible } from '../utils/relojArbitral'
 
+// Organiza el acta, el reloj y las acciones del arbitro
 const roles = ['local', 'visitante']
 
 function EquipoMarcador({ partido, rol }) {

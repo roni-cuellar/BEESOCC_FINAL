@@ -5,6 +5,7 @@ import { Boton, Tarjeta } from './ui'
 import Icono from './Icono'
 import LogoCampeonato from './LogoCampeonato'
 
+// Presenta un campeonato y su acceso
 function CodigoCompartible({ codigo, nombre }) {
   const [aviso, setAviso] = useState('')
 

@@ -1,6 +1,6 @@
 <?php
 
-// Ambas conexiones de este verificador ejecutan exclusivamente SELECT/SHOW y ajustes de sesión.
+// Ambas conexiones de este verificador ejecutan exclusivamente SELECT/SHOW y ajustes de sesion
 require __DIR__.'/sprint33-preflight.php';
 require __DIR__.'/sprint33-instantanea.php';
 $ruta = getenv('BEESOCC_INTEGRAL_CONFIG');
@@ -23,7 +23,7 @@ if ($identidad['base'] !== $entorno['DB_DATABASE'] || ! str_starts_with($identid
 $copia->exec("SET time_zone = '+00:00'");
 $registros = 0;
 foreach ($referencia['antes'] as $tabla => $original) {
-    // Caché y sesiones son datos transitorios que el tráfico real puede expirar.
+    // Cache y sesiones son datos transitorios que el trafico real puede expirar
     if (in_array($tabla, ['cache', 'cache_locks', 'sessions'], true)) {
         continue;
     }
@@ -32,7 +32,7 @@ foreach ($referencia['antes'] as $tabla => $original) {
     if (! $filas) {
         continue;
     }
-    // Las nuevas fixtures no se mezclan con las claves primarias originales.
+    // Las nuevas fixtures no se mezclan con las claves primarias originales
     $claves = array_column($filas, 0);
     $consulta = $copia->prepare("SELECT $columnas FROM `$tabla` WHERE `".$original['columnas'][0].'` IN ('.implode(',', array_fill(0, count($claves), '?')).')');
     $consulta->execute($claves);

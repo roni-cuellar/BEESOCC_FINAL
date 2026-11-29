@@ -1,8 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import PartidoCard from './PartidoCard'
 import {
   campeonEnCuadro,
-  conexionesCuadro,
   equipoFase,
   llaveFinalCuadro,
   nombreEquipoFase,
@@ -11,49 +10,16 @@ import {
   partidosOficiales,
 } from '../utils/eliminacion'
 import ImagenEntidad from './ImagenEntidad'
-import ConexionesCuadro from './eliminacion/ConexionesCuadro'
 import { Boton, Campo } from './ui'
 
-function PartidoLlave({ partido, ronda, resultado, publica, destino }) {
-  const etiqueta =
-    ronda.modalidad === 'ida_vuelta'
-      ? partido.numero_serie === 1
-        ? 'Ida'
-        : 'Vuelta'
-      : publica
-        ? 'Partido'
-        : 'Acta'
-  const texto = `${etiqueta} · ${partido.estado.replaceAll('_', ' ')}`
-  return (
-    <li>
-      {publica ? <span>{texto}</span> : <Link to={destino + partido.id}>{texto}</Link>}
-      <p className="eliminacion-marcador">
-        {resultado?.datos
-          ? `${resultado.datos.local.nombre} ${resultado.datos.local.goles} – ${resultado.datos.visitante.goles} ${resultado.datos.visitante.nombre}`
-          : resultado?.error || 'Marcador no disponible'}
-      </p>
-      <small>
-        {partido.oficializado_at
-          ? 'Resultado oficial · ' + new Date(partido.oficializado_at).toLocaleString('es-CO')
-          : 'Resultado no oficial'}
-      </small>
-      {publica && partido.tipo_resultado === 'administrativo' && partido.marcador_deportivo && (
-        <p className="nota">
-          Resultado administrativo · marcador deportivo: {partido.marcador_deportivo.local} –{' '}
-          {partido.marcador_deportivo.visitante}
-        </p>
-      )}
-    </li>
-  )
-}
-
+// Muestra las llaves y permite recorrer sus rondas
 function LlaveVisual({
   fase,
   grupos,
   ronda,
   llave,
   final,
-  destino,
+  ligaId,
   arbitral,
   publica,
   marcadores,
@@ -109,6 +75,9 @@ function LlaveVisual({
                     {plaza.origen_puesto}
                   </small>
                 )}
+                {equipo && plaza.origen_tipo === 'ganador_llave' && (
+                  <small>{nombrePlaza(fase, { ...plaza, fase_equipo_id: null })}</small>
+                )}
                 {ganador && (
                   <small className="eliminacion-indicador-clasificado">
                     {final ? 'Ganador de la final' : 'Clasificado'}
@@ -135,13 +104,29 @@ function LlaveVisual({
       )}
       {llave.partidos.length > 0 && (
         <ul className="eliminacion-partidos">
-          {llave.partidos.map((partido) => (
-            <PartidoLlave
-              key={partido.id}
-              {...{ partido, ronda, publica, destino }}
-              resultado={marcadores[partido.id]}
-            />
-          ))}
+          {llave.partidos.map((partido) => {
+            const vuelta = Number(partido.numero_serie) === 2
+            const equipoEnPlaza = (posicion) =>
+              equipoFase(
+                fase,
+                llave.plazas.find((p) => Number(p.posicion) === posicion)?.fase_equipo_id,
+              )
+            return (
+              <li key={partido.id} className="min-w-0">
+                <PartidoCard
+                  {...{ partido, publica, ligaId, arbitral }}
+                  etiqueta={
+                    ronda.modalidad === 'ida_vuelta' ? (vuelta ? 'Vuelta' : 'Ida') : undefined
+                  }
+                  marcador={marcadores[partido.id]?.datos ?? null}
+                  equipos={{
+                    local: equipoEnPlaza(vuelta ? 2 : 1),
+                    visitante: equipoEnPlaza(vuelta ? 1 : 2),
+                  }}
+                />
+              </li>
+            )
+          })}
         </ul>
       )}
       {llave.penales_plaza_1 != null && (
@@ -188,8 +173,6 @@ export default function CuadroEliminacion({
   mostrarFinal = true,
   idCampeon,
 }) {
-  const lienzo = useRef(null)
-  const visor = useRef(null)
   const [activa, setActiva] = useState('')
   const rondas = fase.rondas
   const nombres = rondas.map((ronda, indice) =>
@@ -199,26 +182,16 @@ export default function CuadroEliminacion({
     0,
     rondas.findIndex((ronda) => String(ronda.id) === activa),
   )
-  const conexiones = useMemo(() => conexionesCuadro(rondas), [rondas])
-  const destino = `${arbitral ? '/mis-arbitrajes/' : '/ligas/'}${ligaId}/partidos/`
   const final = mostrarFinal ? llaveFinalCuadro(fase) : null
   const ganadorFinal = final?.estado === 'resuelta' && final.ganador_fase_equipo_id
   const confirmado = final && campeonEnCuadro(fase, campeon)
 
   function irA(posicion) {
-    const ronda = rondas[posicion]
-    const elemento = lienzo.current?.querySelector(`[data-ronda="${ronda?.id}"]`)
-    if (!ronda || !elemento) return
-    setActiva(String(ronda.id))
-    const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    visor.current.scrollTo({
-      left: elemento.getBoundingClientRect().left - lienzo.current.getBoundingClientRect().left,
-      behavior: movimientoReducido ? 'instant' : 'smooth',
-    })
+    if (rondas[posicion]) setActiva(String(rondas[posicion].id))
   }
 
   function navegarTeclado(e) {
-    if (e.target !== e.currentTarget) return
+    if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return
     const teclas = {
       ArrowLeft: indice - 1,
       ArrowRight: indice + 1,
@@ -235,7 +208,6 @@ export default function CuadroEliminacion({
       <h2 className="font-titulo text-xl font-bold">
         {mostrarFinal ? 'Camino al título' : 'Llaves de desempate'}
       </h2>
-      <p className="nota">Desliza o usa el selector para recorrer las rondas.</p>
       {rondas.length > 0 && (
         <nav className="eliminacion-navegacion" aria-label="Navegación de rondas">
           <Campo
@@ -267,76 +239,67 @@ export default function CuadroEliminacion({
           </span>
         </nav>
       )}
-      {conexiones.length > 0 && (
-        <p className="eliminacion-leyenda">
-          <span>Avance confirmado</span>
-          <span>Plaza pendiente</span>
-        </p>
-      )}
       <div
         className="eliminacion-desplazamiento"
-        ref={visor}
         tabIndex={0}
         role="region"
         aria-label="Rondas del cuadro eliminatorio"
         onKeyDown={navegarTeclado}
       >
-        <div className="eliminacion-rondas" ref={lienzo}>
-          <ConexionesCuadro lienzo={lienzo} conexiones={conexiones} />
-          {rondas.map((ronda, i) => (
-            <section className="eliminacion-ronda" data-ronda={ronda.id} key={ronda.id}>
-              <header aria-current={i === indice ? 'step' : undefined}>
-                <h3>{nombres[i]}</h3>
-                <p>
-                  {ronda.modalidad === 'unico' ? 'Partido único' : 'Ida y vuelta'} ·{' '}
-                  {ronda.desempate === 'penales' ? 'Penales' : 'Prórroga y penales'}
-                </p>
-                <span>{ronda.estado.replaceAll('_', ' ')}</span>
-              </header>
-              <ol className="eliminacion-llaves">
-                {ronda.llaves.map((llave) => (
-                  <li key={llave.id}>
-                    <LlaveVisual
-                      {...{
-                        fase,
-                        grupos,
-                        ronda,
-                        llave,
-                        destino,
-                        arbitral,
-                        publica,
-                        marcadores,
-                        bloqueado,
-                        onAvanzar,
-                        onPenales,
-                      }}
-                      final={llave === final}
-                    />
-                    {llave === final && confirmado && (
-                      <section
-                        className="eliminacion-campeon"
-                        aria-label="Campeón oficial"
-                        id={idCampeon}
-                      >
-                        <ImagenEntidad ruta={campeon.escudo} nombre={campeon.nombre} decorativa />
-                        <div>
-                          <p>Campeón confirmado · Campeonato finalizado</p>
-                          <h4>{campeon.nombre}</h4>
-                        </div>
-                      </section>
-                    )}
-                    {llave === final && ganadorFinal && !confirmado && (
-                      <p className="nota mt-2">
-                        La confirmación del campeón requiere el cierre oficial del campeonato.
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ))}
-        </div>
+        {rondas.map((ronda, i) => (
+          <section
+            className="eliminacion-ronda"
+            data-ronda={ronda.id}
+            key={ronda.id}
+            hidden={i !== indice}
+          >
+            <header aria-current={i === indice ? 'step' : undefined}>
+              <h3>{nombres[i]}</h3>
+              <p>
+                {ronda.modalidad === 'unico' ? 'Partido único' : 'Ida y vuelta'} ·{' '}
+                {ronda.desempate === 'penales' ? 'Penales' : 'Prórroga y penales'}
+              </p>
+              <span>{ronda.estado.replaceAll('_', ' ')}</span>
+            </header>
+            <ol className="eliminacion-llaves">
+              {ronda.llaves.map((llave) => (
+                <li key={llave.id}>
+                  <LlaveVisual
+                    {...{
+                      fase,
+                      grupos,
+                      ronda,
+                      llave,
+                      ligaId,
+                      arbitral,
+                      publica,
+                      marcadores,
+                      bloqueado,
+                      onAvanzar,
+                      onPenales,
+                    }}
+                    final={llave === final}
+                  />
+                  {llave === final && ganadorFinal && !confirmado && (
+                    <p className="nota mt-2">
+                      La confirmación del campeón requiere el cierre oficial del campeonato.
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </div>
+      {confirmado && (
+        <section className="eliminacion-campeon" aria-label="Campeón oficial" id={idCampeon}>
+          <ImagenEntidad ruta={campeon.escudo} nombre={campeon.nombre} decorativa />
+          <div>
+            <p>Campeón confirmado</p>
+            <h3>{campeon.nombre}</h3>
+          </div>
+        </section>
+      )}
     </section>
   )
 }

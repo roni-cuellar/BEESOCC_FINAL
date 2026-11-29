@@ -31,7 +31,7 @@ abstract class BackendTestCase extends TestCase
 
     protected function prepararBasePruebas(): Connection
     {
-        // Se comprueba el destino antes de migrar o escribir cualquier dato.
+        // Se comprueba el destino antes de migrar o escribir cualquier dato
         if (! $this->app->environment('testing') || $this->app->configurationIsCached()) {
             throw new RuntimeException('Las pruebas requieren APP_ENV=testing y configuración sin caché.');
         }
@@ -54,7 +54,7 @@ abstract class BackendTestCase extends TestCase
             throw new RuntimeException('SQLite debe tener las claves foráneas activadas.');
         }
 
-        // Esquema efímero en memoria, sin ejecutar comandos migrate sobre MySQL.
+        // Esquema efimero en memoria, sin ejecutar comandos migrate sobre MySQL
         foreach (glob(database_path('migrations/*.php')) as $archivo) {
             (require $archivo)->up();
         }
@@ -99,7 +99,7 @@ abstract class BackendTestCase extends TestCase
     {
         $jugadorId = $jugadorId ?? $this->jugador()['id'];
 
-        // Casos heredados de estadísticas: preparar historia, no habilitar una API cerrada.
+        // Casos heredados de estadisticas: preparar historia, no habilitar una API cerrada
         $inscripcion = CampeonatoEquipo::findOrFail($inscripcionId);
         if ($inscripcion->campeonato->estado === 'en_curso') {
             return $inscripcion->plantillas()->create(['jugador_id' => $jugadorId, 'dorsal' => $dorsal, 'posicion' => 'Delantero', 'fecha_ingreso' => '2026-01-01'])->toArray();
@@ -159,12 +159,12 @@ abstract class BackendTestCase extends TestCase
 
     protected function solicitudArbitral(string $metodo, string $ruta, array $datos = []): TestResponse
     {
-        // Los casos deportivos anteriores ahora separan al organizador del árbitro.
+        // Los casos deportivos anteriores ahora separan al organizador del arbitro
         preg_match('#/api/(partidos|eventos)/(\d+)#', $ruta, $coincidencia);
         $partido = $coincidencia[1] === 'partidos'
             ? Partido::findOrFail($coincidencia[2])
             : EventoEstadistico::findOrFail($coincidencia[2])->equipoPartido->partido;
-        // Fixture de acta legado: el ciclo HTTP se comprueba aparte en CicloCampeonatoTest.
+        // Fixture de acta legado: el ciclo HTTP se comprueba aparte en CicloCampeonatoTest
         if ($partido->campeonato->estado === 'planificacion') {
             $partido->campeonato->update(['estado' => 'en_curso']);
         }

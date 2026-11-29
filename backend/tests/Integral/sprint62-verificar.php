@@ -4,7 +4,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
-// Un fallo CLI debe devolver error al orquestador, sin imprimir configuración privada.
+// Un fallo CLI debe devolver error al orquestador, sin imprimir configuracion privada
 set_exception_handler(function (Throwable $error) {
     fwrite(STDERR, 'Validación 6.2 fallida: '.get_class($error).PHP_EOL);
     exit(1);

@@ -1,5 +1,6 @@
 import { fechaExpediente } from '../utils/correcciones'
 
+// Presenta el historial de cambios deportivos
 const titulos = {
   resultado_administrativo: 'Resultado administrativo oficial',
   inactivar_equipo: 'Retiro o descalificación registrados',

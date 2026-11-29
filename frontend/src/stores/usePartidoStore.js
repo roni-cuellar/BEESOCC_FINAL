@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import partidoService from '../services/partidoService.js'
 import { mensajeError } from '../services/api.js'
+// Conserva los partidos y su estado de carga
 let solicitud = 0
 const usePartidoStore = create((set, get) => ({
   partidos: [],

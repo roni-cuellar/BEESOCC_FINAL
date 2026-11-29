@@ -6,11 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Agrega los datos de resultados oficiales y auditoria
     public function up(): void
     {
         Schema::table('partidos', function (Blueprint $table) {
             $table->enum('tipo_resultado', ['deportivo', 'administrativo'])->default('deportivo');
-            // No se infiere una oficialización para los partidos históricos.
+            // No se infiere una oficializacion para los partidos historicos
             $table->dateTime('oficializado_at')->nullable();
         });
         Schema::create('auditoria_cambios', function (Blueprint $table) {

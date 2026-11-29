@@ -7,6 +7,7 @@ import arbitroService from '../services/arbitroService'
 import partidoService from '../services/partidoService'
 import { mensajeError } from '../services/api'
 
+// Conserva los datos y estados de carga de los grupos
 const inicial = {
   contexto: '',
   liga: null,

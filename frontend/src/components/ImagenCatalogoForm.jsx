@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import ImagenEntidad from './ImagenEntidad'
 import { validarArchivoImagen } from '../services/imagenCatalogo'
 
+// Permite elegir, ver o retirar una imagen del catalogo
 export default function ImagenCatalogoForm({
   campo,
   etiqueta,

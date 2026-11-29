@@ -1,6 +1,6 @@
 <?php
 
-// Solo lectura: se revalida el laboratorio existente antes de reanudar escrituras.
+// Solo lectura: se revalida el laboratorio existente antes de reanudar escrituras
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 

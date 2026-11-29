@@ -6,6 +6,7 @@ use App\Models\EventoEstadistico;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
+// Comprueba los permisos sobre los eventos deportivos
 class EventoEstadisticoPolicy
 {
     public function view(User $user, EventoEstadistico $evento): bool

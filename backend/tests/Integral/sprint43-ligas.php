@@ -4,7 +4,7 @@ use App\Models\Campeonato;
 use App\Services\EstadisticaService;
 use App\Services\TablaPosicionesService;
 
-// Solo consulta la copia; conserva hashes, no nombres ni datos deportivos privados.
+// Solo consulta la copia; conserva hashes, no nombres ni datos deportivos privados
 function consultarLigas43(): array
 {
     $resultado = [];

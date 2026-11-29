@@ -12,6 +12,7 @@ import jugadorService from '../services/jugadorService'
 import faseService from '../services/faseService'
 import grupoService from '../services/grupoService'
 
+// Muestra las fichas publicas de equipos y jugadores
 const estadisticas = [
   ['goles', 'Goles'],
   ['asistencias', 'Asistencias'],
@@ -64,17 +65,21 @@ function Indicadores({ datos }) {
   )
 }
 
-function TarjetasJugadores({ plantilla, equipoId }) {
+export function TarjetasJugadores({ plantilla, equipoId, soloLectura = false }) {
+  const TarjetaJugador = soloLectura ? 'div' : Link
+  const Titulo = soloLectura ? 'h3' : 'h4'
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {plantilla.map(({ jugador, dorsal, posicion }) => {
+      {plantilla.map(({ id, jugador, dorsal, posicion }) => {
         const nombre = [jugador.nombre, jugador.apellido].filter(Boolean).join(' ')
         return (
-          <li key={jugador.id} className="min-w-0">
-            <Link
-              to={`../jugadores/${jugador.id}`}
-              state={{ equipoOrigen: equipoId }}
-              className="group flex h-full flex-col gap-4 rounded-2xl border border-borde bg-white p-4 shadow-sm transition-colors hover:border-marca hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marca"
+          <li key={id ?? jugador.id} className="min-w-0">
+            <TarjetaJugador
+              {...(!soloLectura && {
+                to: `../jugadores/${jugador.id}`,
+                state: { equipoOrigen: equipoId },
+              })}
+              className={`flex h-full flex-col gap-4 rounded-2xl border border-borde bg-white p-4 shadow-sm${soloLectura ? '' : ' group transition-colors hover:border-marca hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marca'}`}
             >
               <div className="flex min-w-0 items-start gap-3">
                 <ImagenEntidad
@@ -85,9 +90,9 @@ function TarjetasJugadores({ plantilla, equipoId }) {
                   decorativa
                 />
                 <div className="min-w-0">
-                  <h4 className="font-titulo text-lg font-bold break-words text-marca-oscuro">
+                  <Titulo className="font-titulo text-lg font-bold break-words text-marca-oscuro">
                     {nombre}
-                  </h4>
+                  </Titulo>
                   <p className="mt-1 text-sm font-semibold text-marca-oscuro">
                     Dorsal {dorsal ?? 'sin registrar'}
                   </p>
@@ -96,10 +101,12 @@ function TarjetasJugadores({ plantilla, equipoId }) {
                   </p>
                 </div>
               </div>
-              <span className="mt-auto text-sm font-semibold text-marca-oscuro group-hover:underline">
-                Ver perfil <span aria-hidden="true">→</span>
-              </span>
-            </Link>
+              {!soloLectura && (
+                <span className="mt-auto text-sm font-semibold text-marca-oscuro group-hover:underline">
+                  Ver perfil <span aria-hidden="true">→</span>
+                </span>
+              )}
+            </TarjetaJugador>
           </li>
         )
       })}

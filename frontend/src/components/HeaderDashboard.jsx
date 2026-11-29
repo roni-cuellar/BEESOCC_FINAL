@@ -1,6 +1,7 @@
 import { Boton } from './ui'
 import Icono from './Icono'
 import LogoCampeonato from './LogoCampeonato'
+// Muestra los datos del campeonato en la cabecera
 function HeaderDashboard({ liga, ligaId, abierta, onMenu, arbitral = false, espectador = false }) {
   return (
     <header className="sticky top-0 z-20 flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-borde bg-white px-4 py-4 sm:px-6 lg:px-8">

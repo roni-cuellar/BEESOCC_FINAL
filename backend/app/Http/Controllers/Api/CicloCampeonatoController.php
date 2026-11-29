@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Atiende las solicitudes sobre ciclo campeonato
 class CicloCampeonatoController extends Controller
 {
     public function requisitos(Request $request, Campeonato $campeonato)

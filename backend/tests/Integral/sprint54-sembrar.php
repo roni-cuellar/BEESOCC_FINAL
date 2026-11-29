@@ -30,7 +30,7 @@ try {
         throw $error;
     }
 }
-// La misma cuenta tampoco puede autenticarse contra el servidor principal.
+// La misma cuenta tampoco puede autenticarse contra el servidor principal
 try {
     $conexion = config('database.connections.mysql');
     new PDO('mysql:host=127.0.0.1;port=3306;dbname=beesocc_v2;charset=utf8mb4', $conexion['username'], $conexion['password']);
@@ -72,7 +72,7 @@ if ($despues['grupo_desempate_id'] !== null || DB::getSchemaBuilder()->hasTable(
 
 $fixture = DB::transaction(function () {
     $usuarios = [];
-    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal.
+    // Clave exclusiva del ensayo derivada de la clave aleatoria temporal
     $clave = hash_hmac('sha256', 'sprint54-login', config('app.key'));
     foreach (['admin' => 'Organizador ficticio 5.4', 'arbitro' => 'Árbitro ficticio 5.4', 'ajeno' => 'Ajeno ficticio 5.4'] as $rol => $nombre) {
         $usuarios[$rol] = User::create(['name' => $nombre, 'email' => $rol.'@sprint54.example.test', 'password' => $clave]);

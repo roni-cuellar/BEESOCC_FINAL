@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import Aviso from './Aviso'
 import ImagenCatalogoForm from './ImagenCatalogoForm'
 import { mensajeError } from '../services/api'
+// Recoge los datos y la foto del jugador
 function JugadorForm({ jugador, onGuardar, onCancelar }) {
   const [hoy] = useState(() => new Date().toLocaleDateString('en-CA'))
   const [datos, setDatos] = useState({

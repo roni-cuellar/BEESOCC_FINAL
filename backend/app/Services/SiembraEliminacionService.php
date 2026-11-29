@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Fase;
 use Illuminate\Support\Facades\Gate;
 
+// Ubica a los participantes en las plazas iniciales
 class SiembraEliminacionService
 {
     public function previsualizar(Fase $fase, array $datos): array
@@ -29,7 +30,7 @@ class SiembraEliminacionService
             $rondas++;
         }
         abort_unless(count($datos['rondas']) === $rondas, 422, 'Debes configurar todas las rondas del cuadro.');
-        // Expansión simétrica: 1–8, 4–5, 2–7, 3–6 para ocho plazas.
+        // Expansion simetrica: 1–8, 4–5, 2–7, 3–6 para ocho plazas
         $posiciones = [1, 2];
         for ($tamano = 4; $tamano <= $capacidad; $tamano *= 2) {
             $nuevas = [];

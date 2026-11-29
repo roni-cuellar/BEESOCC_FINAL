@@ -6,6 +6,7 @@ use App\Models\AuditoriaCambio;
 use App\Models\Fase;
 use App\Models\Llave;
 
+// Agrupa las operaciones de auditoria eliminacion
 class AuditoriaEliminacionService
 {
     public function capturar(Llave $llave): array

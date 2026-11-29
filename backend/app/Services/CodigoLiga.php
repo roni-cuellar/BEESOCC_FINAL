@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Database\UniqueConstraintViolationException;
 
+// Genera y prepara los codigos de acceso a las ligas
 class CodigoLiga
 {
     public const ALFABETO = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -15,7 +16,7 @@ class CodigoLiga
     public function nuevo(): string
     {
         $codigo = '';
-        // El alfabeto tiene 32 símbolos: cada uno recibe la misma cantidad de valores de byte.
+        // El alfabeto tiene 32 simbolos: cada uno recibe la misma cantidad de valores de byte
         foreach (str_split(random_bytes(self::LONGITUD)) as $byte) {
             $codigo .= self::ALFABETO[ord($byte) % strlen(self::ALFABETO)];
         }

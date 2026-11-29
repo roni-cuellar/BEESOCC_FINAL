@@ -1,3 +1,4 @@
+// Agrupa la presentacion de las llaves de eliminacion
 export const equipoFase = (fase, id) =>
   fase.equipos?.find((e) => String(e.id) === String(id))?.inscripcion?.equipo
 
@@ -23,6 +24,7 @@ export function campeonEnCuadro(fase, campeon) {
   return Boolean(campeon && ganador?.id != null && String(ganador.id) === String(campeon.id))
 }
 
+// Vincula cada plaza con la llave que aporta su participante
 export function conexionesCuadro(rondas) {
   const origenes = new Map()
   rondas.forEach((ronda, indice) => {
@@ -59,7 +61,7 @@ export function nombrePlaza(fase, plaza) {
   return origen ? `Ganador de ${ronda.nombre} · llave ${origen.numero}` : 'Clasificado pendiente'
 }
 
-// Filtro visual; la autorización y la resolución deportiva siempre son de Laravel.
+// Filtro visual; la autorizacion y la resolucion deportiva siempre son de Laravel
 export function partidosOficiales(llave, ronda) {
   return (
     llave.partidos?.length === (ronda.modalidad === 'ida_vuelta' ? 2 : 1) &&
@@ -72,6 +74,7 @@ export function partidosOficiales(llave, ronda) {
   )
 }
 
+// Comprueba la seleccion inicial de equipos contra las inscripciones activas
 export function validarSiembra(siembra, activos) {
   return (
     activos.length >= 2 &&

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Crea la estructura de estructura eliminacion
     public function up(): void
     {
         Schema::create('fases', function (Blueprint $table) {
@@ -19,7 +20,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('clasificados_por_grupo')->nullable();
             $table->unique(['campeonato_id', 'orden']);
         });
-        // Solo soporte de las FK del MER; no habilita la fase de grupos.
+        // Solo soporte de las FK del MER; no habilita la fase de grupos
         Schema::create('grupos', function (Blueprint $table) {
             $table->id();
             $table->foreignId('fase_id')->constrained('fases')->restrictOnDelete();
@@ -72,7 +73,7 @@ return new class extends Migration
             DB::statement('ALTER TABLE llave_plazas ADD CONSTRAINT llave_plazas_posicion_check CHECK (posicion IN (1,2))');
         }
         Schema::table('partidos', function (Blueprint $table) {
-            // Nullable: no se asigna fase ni llave a los campeonatos históricos.
+            // Nullable: no se asigna fase ni llave a los campeonatos historicos
             $table->foreignId('fase_id')->nullable()->constrained('fases')->restrictOnDelete();
             $table->foreignId('grupo_id')->nullable()->constrained('grupos')->restrictOnDelete();
             $table->foreignId('llave_id')->nullable()->constrained('llaves')->restrictOnDelete();

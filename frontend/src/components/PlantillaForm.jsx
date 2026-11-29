@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Aviso from './Aviso'
 import SelectorJugador from './SelectorJugador'
 import { mensajeError } from '../services/api'
+// Recoge los datos de inscripcion del jugador
 function PlantillaForm({ modo, plantilla, jugadores, plantillas, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState(() => ({
     jugador_id: '',

@@ -1,4 +1,5 @@
 import api from './api.js'
+// Consulta los partidos y envia sus operaciones a la API
 const partidoService = {
   listar: async (ligaId) => (await api.get('/campeonatos/' + ligaId + '/partidos')).data,
   obtener: async (id) => (await api.get('/partidos/' + id)).data,

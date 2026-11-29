@@ -6,6 +6,7 @@ use App\Models\AutorizacionCorreccion;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
+// Comprueba los permisos sobre las autorizaciones de correccion
 class AutorizacionCorreccionPolicy
 {
     public function resolver(User $user, AutorizacionCorreccion $correccion): bool

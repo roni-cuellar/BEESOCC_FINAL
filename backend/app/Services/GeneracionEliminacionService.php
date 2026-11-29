@@ -7,6 +7,7 @@ use App\Models\Fase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Construye rondas, llaves y partidos a partir de los participantes
 class GeneracionEliminacionService
 {
     public function crearFase(Campeonato $campeonato, string $nombre): Fase
@@ -36,7 +37,7 @@ class GeneracionEliminacionService
         });
     }
 
-    // Construcción compartida: cada formato valida antes su fuente de participantes.
+    // Construccion compartida: cada formato valida antes su fuente de participantes
     public function construir(Fase $fase, array $vista, array $procedencias = []): Fase
     {
         $participantes = [];

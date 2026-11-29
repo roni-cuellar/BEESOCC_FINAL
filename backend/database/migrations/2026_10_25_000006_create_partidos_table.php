@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    // Crea la estructura de partidos
     public function up(): void
     {
         Schema::create('partidos', function (Blueprint $table) {
@@ -19,7 +20,7 @@ return new class extends Migration
         });
     }
 
-    // Define cómo revertir esta migración.
+    // Define como revertir esta migracion
     public function down(): void
     {
         Schema::dropIfExists('partidos');

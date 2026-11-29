@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-// Solo el login admite un reintento; nunca se repiten escrituras deportivas.
+// Solo el login admite un reintento; nunca se repiten escrituras deportivas
 export async function loginConEspera(pedir, datos, registrar, esperar = ms => new Promise(r => setTimeout(r, ms))) {
   let respuesta = await pedir('POST', '/api/login', datos)
   if (respuesta.estado === 429) {

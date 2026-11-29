@@ -2,6 +2,7 @@ import ilustracion from '../assets/branding/optimizadas/campeonatos.png'
 import Boton from './ui/Boton'
 import Aviso from './Aviso'
 
+// Muestra los avisos de carga, error o lista vacia
 function EstadoVista({
   cargando,
   error,

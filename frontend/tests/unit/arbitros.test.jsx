@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import api, { mensajeError } from '../../src/services/api'
 import arbitroService from '../../src/services/arbitroService'
-import { HistorialArbitros } from '../../src/pages/ArbitrosPage'
+import { ArbitroActivo, HistorialArbitros } from '../../src/pages/ArbitrosPage'
 import { ListaArbitrajes } from '../../src/pages/MisArbitrajesPage'
 import AppRoutes from '../../src/routes/AppRoutes'
 import useAuthStore from '../../src/stores/useAuthStore'
@@ -62,7 +62,20 @@ it.each([401, 403, 404, 409, 422, 429])(
     expect(mensajeError(error)).toBeTruthy()
   },
 )
-it('historial distingue vigente y revocado y muestra el motivo sin datos personales adicionales', () => {
+it('muestra el árbitro activo y oculta una asignación futura en la tarjeta principal', () => {
+  const ahora = Date.parse('2026-11-15T00:00:00Z')
+  const asignacion = { usuario: { name: 'Ana Ruiz' }, fecha_inicio: '2026-11-12', fecha_fin: null }
+  const html = renderToStaticMarkup(<ArbitroActivo asignacion={asignacion} ahora={ahora} />)
+  expect(html).toContain('Ana Ruiz')
+  expect(html).toContain('>AR<')
+  expect(html).toContain('>Activo<')
+  for (const dato of [null, { ...asignacion, fecha_inicio: '2026-11-17' }]) {
+    expect(renderToStaticMarkup(<ArbitroActivo asignacion={dato} ahora={ahora} />)).toContain(
+      'Sin árbitro asignado',
+    )
+  }
+})
+it('historial distingue fechas futuras y revocaciones sin exponer fechas, motivos ni IDs', () => {
   const fila = {
     id: 1,
     usuario: { name: 'Ana', email: 'privado@example.test' },
@@ -72,15 +85,18 @@ it('historial distingue vigente y revocado y muestra el motivo sin datos persona
   }
   const html = renderToStaticMarkup(
     <HistorialArbitros
+      ahora={Date.parse('2026-11-15T00:00:00Z')}
       asignaciones={[
         fila,
         { ...fila, id: 2, fecha_fin: '2026-11-13', motivo_revocacion: 'Disponibilidad' },
+        { ...fila, id: 3, fecha_inicio: '2026-11-17' },
       ]}
     />,
   )
-  expect(html).toContain('Vigente')
-  expect(html).toContain('Revocada')
-  expect(html).toContain('Disponibilidad')
+  expect(html.match(/>Activo</g)).toHaveLength(1)
+  expect(html.match(/>Inactivo</g)).toHaveLength(2)
+  expect(html).toContain('Autorizó: Dueño')
+  expect(html).not.toMatch(/Disponibilidad|2026-|Inicio:|Fin:|Motivo:|ID/)
   expect(html).not.toContain('privado@example.test')
 })
 it('mis arbitrajes no enlaza al dashboard administrativo ni muestra campos privados', () => {

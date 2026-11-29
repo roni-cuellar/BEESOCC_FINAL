@@ -64,7 +64,7 @@ try {
     $archivoCredenciales = tempnam(dirname(getenv('BEESOCC_INTEGRAL_CONFIG')), 'cliente_');
     $escapar = fn ($valor) => '"'.str_replace(['\\', '"', "\n", "\r"], ['\\\\', '\\"', '\\n', '\\r'], (string) $valor).'"';
     file_put_contents($archivoCredenciales, "[client]\nhost=127.0.0.1\nport=3306\nuser=".$escapar($configuracion['username'])."\npassword=".$escapar($configuracion['password'])."\n");
-    // Bloqueo breve de lectura: exportación y comparación coherentes, sin DDL principal.
+    // Bloqueo breve de lectura: exportacion y comparacion coherentes, sin DDL principal
     $pdo->exec('LOCK TABLES '.implode(',', array_map(fn ($tabla) => '`'.$tabla.'` READ', array_keys($antes))));
     $bloqueada = true;
     $inicio = microtime(true);

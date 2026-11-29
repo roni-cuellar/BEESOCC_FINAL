@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Jugador;
 use App\Models\User;
 
+// Comprueba los permisos sobre los jugadores
 class JugadorPolicy
 {
     public function create(User $user): bool

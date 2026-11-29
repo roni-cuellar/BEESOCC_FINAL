@@ -4,6 +4,7 @@ import { mensajeError } from '../services/api'
 import Aviso from './Aviso'
 import EstadoVista from './EstadoVista'
 
+// Recoge las reglas de juego del campeonato
 const periodos = {
   inicio_inscripciones: 'Inicio de inscripciones',
   fin_inscripciones: 'Fin de inscripciones',

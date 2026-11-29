@@ -18,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
+// Gestiona las fases, las llaves y la certificacion de penales
 class FaseController extends Controller
 {
     private function validarCruces(Request $request, bool $confirmar): array
@@ -35,6 +36,7 @@ class FaseController extends Controller
         ]);
     }
 
+    // Muestra el cuadro con las plazas de grupos antes de guardar
     public function previsualizarDesdeGrupos(Request $request, Fase $fase, CrucesGruposService $servicio): JsonResponse
     {
         Gate::authorize('update', $fase);
@@ -42,6 +44,7 @@ class FaseController extends Controller
         return response()->json($servicio->previsualizar($fase, $this->validarCruces($request, false)));
     }
 
+    // Crea la eliminacion con los clasificados de grupos
     public function generarDesdeGrupos(Request $request, Fase $fase, CrucesGruposService $servicio): JsonResponse
     {
         Gate::authorize('update', $fase);
@@ -49,6 +52,7 @@ class FaseController extends Controller
         return response()->json(['fase' => $servicio->generar($fase, $this->validarCruces($request, true))], 201);
     }
 
+    // Lista los registros de fase
     public function index(Campeonato $campeonato): JsonResponse
     {
         Gate::authorize('verFases', $campeonato);
@@ -56,6 +60,7 @@ class FaseController extends Controller
         return response()->json($campeonato->fases()->get());
     }
 
+    // Guarda un registro de fase
     public function store(Request $request, Campeonato $campeonato, GeneracionEliminacionService $servicio): JsonResponse
     {
         Gate::authorize('update', $campeonato);
@@ -70,6 +75,7 @@ class FaseController extends Controller
         return response()->json(['fase' => $fase], 201);
     }
 
+    // Consulta el detalle de fase
     public function show(Fase $fase): JsonResponse
     {
         Gate::authorize('view', $fase);

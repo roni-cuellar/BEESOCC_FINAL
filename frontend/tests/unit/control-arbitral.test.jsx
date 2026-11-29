@@ -9,7 +9,9 @@ import { jugadoresDelEvento, golesParaAsistencia, tiposEvento } from '../../src/
 import AccionesEstadoPartido from '../../src/components/AccionesEstadoPartido'
 import EventoForm from '../../src/components/EventoForm'
 import PartidoCard from '../../src/components/PartidoCard'
+import EquipoCard from '../../src/components/EquipoCard'
 import PartidosArbitrajePage from '../../src/pages/PartidosArbitrajePage'
+import { TarjetasJugadores } from '../../src/pages/FichasPublicasPage'
 import AppRoutes from '../../src/routes/AppRoutes'
 import useAuthStore from '../../src/stores/useAuthStore'
 
@@ -130,6 +132,50 @@ it('las tarjetas arbitrales enlazan al panel privado y conservan equipos y fecha
   expect(html).toContain('CONTROLAR PARTIDO')
   expect(html).not.toContain('href="/ligas/')
 })
+it('reutiliza la tarjeta de equipo sin acciones de administrador en arbitraje', () => {
+  const equipo = { nombre: 'Águilas', ciudad: 'Bogotá', escudo: '/storage/aguilas.png' }
+  const inscripcion = { id: 4, equipo, estado: 'retirado' }
+  const arbitral = renderToStaticMarkup(
+    <EquipoCard inscripcion={inscripcion} onVerJugadores={() => {}} plantillaVisible={false} />,
+  )
+  for (const texto of ['Águilas', 'Bogotá', equipo.escudo, 'Inactivo', 'Ver jugadores'])
+    expect(arbitral).toContain(texto)
+  expect(arbitral).not.toMatch(/Editar equipo|Eliminar inscripción|Reactivar equipo|menu-acciones/)
+  const admin = renderToStaticMarkup(<EquipoCard inscripcion={inscripcion} />)
+  for (const texto of [
+    'Editar equipo',
+    'Eliminar inscripción',
+    'Reactivar equipo',
+    'menu-acciones',
+  ])
+    expect(admin).toContain(texto)
+})
+it('muestra foto o iniciales, dorsal y posición sin enlaces a perfiles públicos', () => {
+  const html = renderToStaticMarkup(
+    <TarjetasJugadores
+      soloLectura
+      plantilla={[
+        {
+          id: 1,
+          jugador: { id: 7, nombre: 'Ana', apellido: 'Ruiz' },
+          dorsal: 10,
+          posicion: 'Defensa',
+        },
+        { id: 2, jugador: { id: 8, nombre: 'Luis', apellido: 'Pérez', foto: '/storage/luis.png' } },
+      ]}
+    />,
+  )
+  for (const texto of [
+    '>AR<',
+    'Ana Ruiz',
+    'Dorsal 10',
+    'Defensa',
+    'Luis Pérez',
+    '/storage/luis.png',
+  ])
+    expect(html).toContain(texto)
+  expect(html).not.toMatch(/href=|Ver perfil|<button/)
+})
 it('consulta lista y plantillas en endpoints privados sin consultas administrativas', async () => {
   const rutas = []
   api.defaults.adapter = async (config) => {
@@ -214,20 +260,19 @@ it.each([
 })
 
 it.each([
+  '/mis-arbitrajes/4/equipos',
   '/mis-arbitrajes/4/partidos',
   '/mis-arbitrajes/4/partidos/3',
   '/mis-arbitrajes/4/cuadro',
   '/mis-arbitrajes/4/grupos',
-])(
-  'protege la sesión en %s',
-  (ruta) => {
-    useAuthStore.setState({ usuario: null, verificado: false })
-    const html = renderToStaticMarkup(
-      <MemoryRouter initialEntries={[ruta]}>
-        <AppRoutes />
-      </MemoryRouter>,
-    )
-    expect(html).toContain('Cargando información')
-    expect(html).not.toContain('Registrar evento')
-  },
-)
+])('protege la sesión en %s', (ruta) => {
+  useAuthStore.setState({ usuario: null, verificado: false })
+  const html = renderToStaticMarkup(
+    <MemoryRouter initialEntries={[ruta]}>
+      <AppRoutes />
+    </MemoryRouter>,
+  )
+  expect(html).toContain('Cargando información')
+  expect(html).not.toContain('Registrar evento')
+  expect(html).not.toContain('Ver jugadores')
+})

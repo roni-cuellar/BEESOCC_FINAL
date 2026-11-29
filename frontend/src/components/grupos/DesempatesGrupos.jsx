@@ -1,42 +1,33 @@
 import IlustracionModulo from '../IlustracionModulo'
+import PartidoCard from '../PartidoCard'
 import { Link } from 'react-router-dom'
 import { Boton } from '../ui'
 import { nombreInscripcion } from '../../utils/grupos'
 import { nombreEquipoFase, partidosOficiales } from '../../utils/eliminacion'
 
+// Presenta los empates y sus opciones de resolucion
 export function PartidosGrupo({ partidos, ligaId, arbitral, marcadores, fase }) {
+  const equipos = new Map(
+    fase.equipos?.map((e) => [String(e.campeonato_equipo_id), e.inscripcion?.equipo]),
+  )
   return (
-    <ul className="grupos-partidos">
-      {partidos.map((p) => {
-        const m = marcadores[p.id]
-        return (
-          <li key={p.id}>
-            <div>
-              <strong>
-                {p.participantes
-                  .map((x) => nombreInscripcion(fase, [], x.campeonato_equipo_id))
-                  .join(' · ')}
-              </strong>
-              <p>
-                {m?.datos
-                  ? `${m.datos.local.goles} – ${m.datos.visitante.goles}`
-                  : m?.error || 'Marcador no disponible'}{' '}
-                <span className="texto-suave">· {p.estado.replaceAll('_', ' ')}</span>
-              </p>
-              <small>
-                {p.oficializado_at ? 'Resultado oficial' : 'Sin oficializar'}
-                {p.fecha_hora ? ` · ${new Date(p.fecha_hora).toLocaleString('es-CO')}` : ''}
-              </small>
-            </div>
-            <Boton
-              variante="secundario"
-              to={`${arbitral ? '/mis-arbitrajes/' : '/ligas/'}${ligaId}/partidos/${p.id}`}
-            >
-              Abrir acta
-            </Boton>
-          </li>
-        )
-      })}
+    <ul className="grupos-partidos grid gap-4 sm:grid-cols-2">
+      {partidos.map((partido) => (
+        <li key={partido.id} className="min-w-0">
+          <PartidoCard
+            partido={partido}
+            ligaId={ligaId}
+            arbitral={arbitral}
+            marcador={marcadores[partido.id]?.datos ?? null}
+            equipos={Object.fromEntries(
+              (partido.participantes ?? []).map((p) => [
+                p.rol,
+                equipos.get(String(p.campeonato_equipo_id)),
+              ]),
+            )}
+          />
+        </li>
+      ))}
     </ul>
   )
 }

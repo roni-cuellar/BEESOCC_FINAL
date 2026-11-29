@@ -9,6 +9,7 @@ use App\Models\Partido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+// Reparte los equipos entre los grupos
 class DistribucionGruposService
 {
     public function bloquear(Fase $fase): Fase
@@ -56,7 +57,7 @@ class DistribucionGruposService
         if ($sortear && $datos['metodo'] === 'automatico') {
             abort_if(isset($datos['grupos']), 422, 'La vista previa automática no recibe una distribución impuesta.');
             $orden = $ids;
-            // Sorteo sin preferencias; el contenido sorteado queda firmado y auditado.
+            // Sorteo sin preferencias; el contenido sorteado queda firmado y auditado
             for ($i = count($orden) - 1; $i > 0; $i--) {
                 $j = random_int(0, $i);
                 [$orden[$i], $orden[$j]] = [$orden[$j], $orden[$i]];
@@ -90,7 +91,7 @@ class DistribucionGruposService
     {
         return DB::transaction(function () use ($fase, $datos) {
             $fase = $this->bloquear($fase);
-            // No se repite el sorteo: se verifica exactamente la vista previa recibida.
+            // No se repite el sorteo: se verifica exactamente la vista previa recibida
             $vista = $this->preparar($fase, $datos, false);
             abort_unless(hash_equals($vista['confirmacion'], $datos['confirmacion']), 409, 'La confirmación no coincide con la distribución actual.');
             $fase->update(['clasificados_por_grupo' => $vista['clasificados_por_grupo']]);
@@ -106,6 +107,7 @@ class DistribucionGruposService
         });
     }
 
+    // Genera el calendario a partir de las inscripciones activas
     public function generarCalendario(Fase $fase): array
     {
         return DB::transaction(function () use ($fase) {

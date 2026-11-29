@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 
-// Aplicación autorizada: una sola ruta y sin rollback automático ante errores.
+// Aplicacion autorizada: una sola ruta y sin rollback automatico ante errores
 require __DIR__.'/sprint33-preflight.php';
 require __DIR__.'/sprint33-instantanea.php';
 
@@ -47,7 +47,7 @@ try {
     $despues = instantanea($pdo, $antes);
     foreach ($antes as $tabla => $referencia) {
         if ($tabla === 'migrations') {
-            // Excluir solo la nueva fila permite comparar el historial sin modificarlo.
+            // Excluir solo la nueva fila permite comparar el historial sin modificarlo
             $filas = $pdo->query('SELECT * FROM migrations WHERE migration <> '.$pdo->quote($nombre))->fetchAll(PDO::FETCH_NUM);
             $filas = array_map(fn ($fila) => json_encode(array_map(fn ($valor) => $valor === null ? null : (string) $valor, $fila), JSON_THROW_ON_ERROR), $filas);
             sort($filas);

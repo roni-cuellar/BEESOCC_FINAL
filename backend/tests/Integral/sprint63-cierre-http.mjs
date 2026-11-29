@@ -1,4 +1,4 @@
-// HTTP de red real; las cookies y claves solo viven en memoria o en TEMP privado.
+// HTTP de red real; las cookies y claves solo viven en memoria o en TEMP privado
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -22,7 +22,7 @@ try {
 }
 const pruebas = []
 function comprobar(nombre, r, esperado = 200) {
-  // No imprimir cuerpos que puedan contener información de sesión.
+  // No imprimir cuerpos que puedan contener informacion de sesion
   assert.equal(r.estado, esperado, `${nombre}: HTTP ${r.estado}, esperado ${esperado}; mensaje: ${r.datos?.message || ''}`)
   pruebas.push({ prueba: nombre, estado: esperado })
   return r.datos
@@ -30,7 +30,7 @@ function comprobar(nombre, r, esperado = 200) {
 async function sesion(rol) {
   const archivoSesion = `${carpeta}/cierre63-sesion-${rol}.json`
   let cookies = {}
-  try { cookies = JSON.parse(await readFile(archivoSesion, 'utf8')) } catch { /* Primera sesión del laboratorio. */ }
+  try { cookies = JSON.parse(await readFile(archivoSesion, 'utf8')) } catch { /* Primera sesion del laboratorio */ }
   async function pedir(metodo, ruta, datos, sinCsrf = false, puerto = 8013) {
     assert.ok([8013, 8014].includes(puerto)); assert.ok(ruta.startsWith('/'))
     const headers = { Accept: 'application/json', Origin: `http://beesocc23c-${rol}.localhost:5175`, Cookie: Object.entries(cookies).map(([k, v]) => k + '=' + v).join('; ') }

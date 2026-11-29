@@ -1,7 +1,9 @@
 import { Boton } from '../ui'
 import { nombreInscripcion } from '../../utils/grupos'
 import TablaPosicionesDeportiva from '../deportivo/TablaPosicionesDeportiva'
+import ImagenEntidad from '../ImagenEntidad'
 
+// Muestra la clasificacion de cada grupo
 export default function TablasGrupos({
   fase,
   tablas,
@@ -24,7 +26,7 @@ export default function TablasGrupos({
     <>
       <div className="fila-entre grupos-vista-posiciones">
         <div>
-          <h2>La competencia, grupo a grupo</h2>
+          <h2>Posiciones</h2>
           <p className="nota">
             Los partidos adicionales se resuelven aparte y no suman a esta tabla.
           </p>
@@ -37,16 +39,13 @@ export default function TablasGrupos({
           </select>
         </label>
       </div>
-      <div className="grupos-rejilla grupos-tablas">
+      <div className="grupos-tablas grid gap-4">
         {tablas.map((t) => {
           const grupo = fase.grupos.find((g) => g.id === t.grupo_id)
           return (
             <article className="panel" key={t.grupo_id}>
               <header className="fila-entre">
-                <div>
-                  <p className="etiqueta">{grupo?.codigo}</p>
-                  <h3>{grupo?.nombre || `Grupo ${grupo?.codigo || ''}`}</h3>
-                </div>
+                <h3>{grupo?.codigo ? `Grupo ${grupo.codigo}` : grupo?.nombre || 'Grupo'}</h3>
                 <span className="estado">
                   {vista === 'provisional'
                     ? 'Provisional'
@@ -55,15 +54,13 @@ export default function TablasGrupos({
                       : 'Oficial · pendiente'}
                 </span>
               </header>
-              <p className="nota">
-                {t.partidos_oficiales} de {t.partidos_esperados} partidos regulares oficiales
-              </p>
               <TablaPosicionesDeportiva
                 filas={t.tabla}
                 equipos={equipos}
                 clasificados={clasificados}
                 titulo={'Posiciones ' + (grupo?.codigo || '') + ' · ' + vista}
                 destinoEquipo={destinoEquipo}
+                adaptable
               />
               {t.pendientes_resolucion.length > 0 && (
                 <p className="grupos-alerta">
@@ -76,38 +73,45 @@ export default function TablasGrupos({
       </div>
       <section className="panel grupos-clasificacion">
         <div>
-          <p className="etiqueta">RUMBO A LA ELIMINACIÓN</p>
-          <h2>
-            {vigente
-              ? 'Clasificación oficial confirmada'
-              : publica
-                ? 'Clasificación pendiente'
-                : 'Confirmar la clasificación'}
-          </h2>
+          <h2>Camino a la eliminación</h2>
           <p className="nota">
             {vigente
-              ? 'Estos son los clasificados oficiales de la fase.'
-              : publica
-                ? 'La organización debe resolver los resultados y desempates y confirmar los clasificados.'
-                : clasificacion?.lista_para_clasificar
-                  ? 'Los resultados y desempates están completos. Revisa los candidatos antes de confirmar.'
-                  : 'Completa los resultados oficiales y todos los desempates para habilitar la clasificación.'}
+              ? 'Clasificación oficial confirmada'
+              : clasificacion?.lista_para_clasificar
+                ? 'Clasificación pendiente de confirmación'
+                : 'Clasificación pendiente de resultados oficiales o desempates'}
           </p>
         </div>
         {clasificacion?.candidatos.length > 0 && (
           <ul className="grupos-lista-clasificados">
-            {clasificacion.candidatos.map((c) => (
-              <li key={`${c.origen_grupo_id}:${c.origen_puesto}`}>
-                <strong>{nombreInscripcion(fase, [], c.campeonato_equipo_id)}</strong>
-                <span>
-                  {fase.grupos.find((g) => g.id === c.origen_grupo_id)?.codigo} · puesto{' '}
-                  {c.origen_puesto} · {vigente ? 'Oficial' : 'Candidato sin confirmar'}
-                </span>
-              </li>
-            ))}
+            {clasificacion.candidatos.map((c) => {
+              const equipo = equipos[c.campeonato_equipo_id]
+              const nombre = nombreInscripcion(fase, [], c.campeonato_equipo_id)
+              const grupo = fase.grupos.find((g) => g.id === c.origen_grupo_id)
+              return (
+                <li
+                  key={`${c.origen_grupo_id}:${c.origen_puesto}`}
+                  data-oficial={vigente || undefined}
+                >
+                  <ImagenEntidad ruta={equipo?.escudo} nombre={nombre} decorativa />
+                  <div className="min-w-0 break-words">
+                    <strong>{nombre}</strong>
+                    <p>
+                      {grupo?.codigo ? `Grupo ${grupo.codigo}` : grupo?.nombre || 'Grupo'} · puesto{' '}
+                      {c.origen_puesto}
+                    </p>
+                    <span
+                      className={vigente ? 'estado estado-finalizado' : 'estado estado-programado'}
+                    >
+                      {vigente ? 'Clasificado oficial' : 'Candidato sin confirmar'}
+                    </span>
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         )}
-        {onClasificar && !vigente && (
+        {!publica && onClasificar && !vigente && (
           <Boton
             disabled={bloqueado || !clasificacion?.lista_para_clasificar}
             onClick={onClasificar}

@@ -6,11 +6,12 @@ use App\Models\AuditoriaCambio;
 use App\Models\EventoEstadistico;
 use App\Models\Partido;
 
+// Agrupa las operaciones de auditoria partido
 class AuditoriaPartidoService
 {
     public function capturar(Partido $partido): array
     {
-        // Los eventos conservan sus IDs y valores, incluso si luego se retiran del acta.
+        // Los eventos conservan sus IDs y valores, incluso si luego se retiran del acta
         return $partido->only([
             'id',
             'campeonato_id',

@@ -1,4 +1,4 @@
-/* Colores oficiales; cada tabla y cuadro desplaza su propio contenido. */
+/* Colores oficiales; cada tabla y cuadro desplaza su propio contenido */
 .grupos-pagina {
   min-width: 0;
 }
@@ -155,7 +155,9 @@
 }
 .grupos-tablas header {
   align-items: start;
+  margin-bottom: 0.75rem;
 }
+.grupos-tablas > article { min-width: 0; }
 .grupos-tablas .estado {
   white-space: normal;
   font-size: 0.7rem;
@@ -179,6 +181,7 @@
 }
 .grupos-lista-clasificados {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   list-style: none;
   padding: 0;
   gap: 0.5rem;
@@ -186,16 +189,22 @@
 }
 .grupos-lista-clasificados li {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.8rem;
-  border-radius: 10px;
-  background: #f5f7f6;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  min-width: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.85rem;
+  background: #fff;
 }
-.grupos-lista-clasificados span {
+.grupos-lista-clasificados li[data-oficial] {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+.grupos-lista-clasificados p {
   color: #4b5563;
   font-size: 0.8rem;
+  margin-block: 0.25rem;
 }
 .grupos-pendiente,
 .grupos-expediente {
@@ -205,24 +214,6 @@
 .grupos-partidos {
   padding: 0;
   list-style: none;
-}
-.grupos-partidos li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 0;
-  border-top: 1px solid #e5e7eb;
-}
-.grupos-partidos li > div {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.grupos-partidos small {
-  color: #4b5563;
-}
-.grupos-partidos a {
-  flex-shrink: 0;
 }
 .grupos-resolucion {
   color: #0f3d2e;
@@ -243,13 +234,6 @@
   }
   .grupos-etapas li {
     padding: 0.75rem 1rem;
-  }
-  .grupos-partidos li {
-    align-items: start;
-    flex-direction: column;
-  }
-  .grupos-partidos a {
-    align-self: stretch;
   }
   .grupos-tablas .panel {
     padding: 1rem;

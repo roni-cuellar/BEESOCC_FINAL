@@ -9,6 +9,7 @@ import Aviso from '../components/Aviso'
 import { Boton } from '../components/ui'
 import Icono from '../components/Icono'
 
+// Muestra los campeonatos administrados por el usuario
 function MisLigasPage() {
   const { ligas, cargando, error, cargarLigas, cambiarPublicacion, publicando } = useLigaStore()
   const [eliminar, setEliminar] = useState(null)

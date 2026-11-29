@@ -1,5 +1,6 @@
 import Icono from './Icono'
 
+// Muestra los avisos de la pantalla
 function Aviso({ error, exito, onCerrar }) {
   if (!error && !exito) return null
   return (
